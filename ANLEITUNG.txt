@@ -1,0 +1,12 @@
+heXpansion - Upload-Ordner für GitHub Pages
+===========================================
+Hochladen: ALLES aus diesem Ordner (index.html, manifest.webmanifest, sw.js und den Ordner icons)
+in das GitHub-Repository - diese ANLEITUNG.txt darf mit, muss aber nicht.
+
+index.html          das Spiel (alle Grafiken, CSVs und Musik sind eingebettet)
+manifest.webmanifest  App-Name, Icons, Vollbild - damit das Handy die Seite als App installieren kann
+sw.js               Offline-Speicher: das Spiel läuft nach dem ersten Öffnen auch ohne Internet
+icons/              App-Icons
+
+Update auf eine neue Version: index.html und sw.js im Repository ersetzen (Add file -> Upload files,
+gleiche Dateinamen überschreiben). Die Handys holen sich die neue Version beim nächsten Öffnen mit Internet.
