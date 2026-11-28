@@ -377,6 +377,14 @@ body.mobile .an-top { flex-wrap: wrap; }
 body.mobile .an-top div { min-width: 70px; padding: 6px 10px; }
 body.mobile .ch-list { min-width: 0; }
 body.mobile .btns { flex-wrap: wrap; }
+
+.mb.spdbox .l { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.spd { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.08); color: #fff; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; padding: 0; }
+.spd:hover { background: rgba(255,255,255,.2); }
+.spd:disabled { opacity: .3; cursor: default; }
+.spdname { min-width: 64px; text-align: center; }
+body.mobile .spd { width: 38px; height: 38px; }
+body.mobile .mb.spdbox { flex: 1 1 40%; }
 </style>
 </head>
 <body>
@@ -2076,7 +2084,7 @@ function renderModeBar() {
     bar.style.setProperty('--pc', '#7aa7ff'); bar.style.setProperty('--pcText', '#0a1022');
     bar.innerHTML = `<div class="mb avail ${G.sim.paused ? '' : 'active'}" data-sim="toggle"><div class="l"><span class="k">Space</span>${G.sim.paused ? '▶ Play' : '⏸ Pause'}</div><div class="s">${G.sim.paused ? 'paused' : 'running'}</div></div>` +
       `<div class="mb avail" data-sim="step"><div class="l"><span class="k">N</span>⏭ Step</div><div class="s">${G.replay ? `step ${G.rp.i}/${G.replay.frames.length}` : 'one activation'}</div></div>` +
-      `<div class="mb avail info"><div class="l"><span class="k" data-sim="slower" style="cursor:pointer">−</span>${esc(sp.name)}<span class="k" data-sim="faster" style="cursor:pointer;margin:0 0 0 8px">+</span></div><div class="s">speed</div></div>`;
+      `<div class="mb avail info spdbox"><div class="l"><button class="spd" data-sim="slower" ${G.sim.speed <= 0 ? 'disabled' : ''}>−</button><span class="spdname">${esc(sp.name)}</span><button class="spd" data-sim="faster" ${G.sim.speed >= SIM_SPEEDS.length - 1 ? 'disabled' : ''}>+</button></div><div class="s">speed</div></div>`;
     bar.classList.remove('hidden');
     bar.querySelectorAll('[data-sim]').forEach(el => el.onclick = e => { e.stopPropagation(); const a = el.dataset.sim, r = !!G.replay; if (a === 'toggle') (r ? rpToggle : simToggle)(); else if (a === 'step') (r ? rpStep : simStep)(); else (r ? rpSpeed : simSpeed)(a === 'faster' ? 1 : -1); });
     return;
