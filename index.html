@@ -83,7 +83,7 @@ button { font-family: inherit; }
 #board { position: absolute; left: 0; right: 0; top: 50px; bottom: 104px; width: 100%; height: calc(100% - 154px); display: block; cursor: default; }
 #banner { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(8, 10, 22, .78); border: 2px solid var(--line); border-radius: 30px; padding: 7px 22px; font-size: 15px; transition: background .25s; box-shadow: 0 4px 20px rgba(0,0,0,.5); white-space: nowrap; pointer-events: none; display: flex; gap: 10px; align-items: center; }
 #banner .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-#popups { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+#popups { position: absolute; inset: 0; z-index: 12; pointer-events: none; display: flex; align-items: center; justify-content: center; }
 .popup { background: rgba(10, 12, 26, .93); border: 1px solid #ffb84d; color: #ffd28a; padding: 16px 28px; border-radius: 12px; font-size: 20px; font-weight: 700; box-shadow: 0 0 30px rgba(255,170,60,.35); animation: pop .25s ease-out; text-align: center; }
 .popup small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 4px; }
 @keyframes pop { from { transform: scale(.8); opacity: 0; } }
@@ -399,6 +399,7 @@ body.mobile .planet-toast { top: 30%; padding: 10px 14px; gap: 10px; }
 body.mobile .planet-toast .pt-t { font-size: 16px; }
 body.mobile .planet-toast .pt-n { font-size: 12px; }
 body.mobile .planet-toast .pt-die, body.mobile .planet-toast .pt-die svg { width: 42px; height: 42px; }
+.help .credit { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); color: #9aa3c7; font-size: 13px; text-align: center; }
 </style>
 </head>
 <body>
@@ -424,7 +425,7 @@ body.mobile .planet-toast .pt-die, body.mobile .planet-toast .pt-die svg { width
   </div>
 
   <div class="menu-card">
-    <h3>Players</h3>
+    <h3>Player customization</h3>
     <div class="row" id="playerRows"></div>
     <div class="row" style="margin-top:14px">
       <div class="field">
@@ -1858,7 +1859,8 @@ function showHelp() {
   <p><b>Replay:</b> after a game you can watch a replay from the end screen or download the chronicle (.hxreplay.json). Load it later with “Load replay…” in the main menu.</p>
   <p><b>Dice:</b> a ship can only be activated once per die colour each round (small dice on the token show what was used). Blue dice: movement only. Green dice: special abilities only. Owning a planet at the start of a round grants extra dice.</p>
   <p><b>Movement:</b> straight line, full range, over other ships and planets, through the wormhole (both wormhole halves are one field). Ending on an enemy destroys it. The sun and the board edge block.</p>
-  <p><b>Area Defence:</b> Cannons and Commanders instantly destroy enemy ships next to them after every activation.</p></div>
+  <p><b>Area Defence:</b> Cannons and Commanders instantly destroy enemy ships next to them after every activation.</p>
+  <p class="credit">heXpansion was designed as a board game by <b>Sebastian Trost</b> in 2022.</p></div>
   <div class="btns"><button class="btn" data-close data-primary>Close (H)</button></div>`, null, 'help');
 }
 // "Planet occupied" banner with a die in the colour of the bonus die
