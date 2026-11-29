@@ -385,6 +385,20 @@ body.mobile .btns { flex-wrap: wrap; }
 .spdname { min-width: 64px; text-align: center; }
 body.mobile .spd { width: 38px; height: 38px; }
 body.mobile .mb.spdbox { flex: 1 1 40%; }
+
+/* planet occupied banner */
+.planet-toast { position: absolute; top: 40%; display: flex; gap: 14px; align-items: center; padding: 14px 22px; border-radius: 16px; background: rgba(8,10,22,.94); border: 2px solid var(--pc); box-shadow: 0 0 34px var(--pc); max-width: 92%; animation: ptin 2.6s ease-out forwards; pointer-events: none; }
+.planet-toast .pt-die { position: relative; width: 56px; height: 56px; flex: none; animation: ptroll .7s ease-out; }
+.planet-toast .pt-die svg { width: 56px; height: 56px; filter: drop-shadow(0 0 10px var(--pc)); }
+.planet-toast .pt-die b { position: absolute; right: -10px; top: -10px; background: #fff; color: #0b0e1c; border-radius: 12px; padding: 1px 7px; font-size: 14px; }
+.planet-toast .pt-t { font-size: 22px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+.planet-toast .pt-n { font-size: 13.5px; color: #cdd2ee; margin-top: 2px; }
+@keyframes ptin { 0% { opacity: 0; transform: translateY(14px) scale(.9); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes ptroll { 0% { transform: rotate(-220deg) scale(.3); } 100% { transform: none; } }
+body.mobile .planet-toast { top: 30%; padding: 10px 14px; gap: 10px; }
+body.mobile .planet-toast .pt-t { font-size: 16px; }
+body.mobile .planet-toast .pt-n { font-size: 12px; }
+body.mobile .planet-toast .pt-die, body.mobile .planet-toast .pt-die svg { width: 42px; height: 42px; }
 </style>
 </head>
 <body>
@@ -428,10 +442,10 @@ body.mobile .mb.spdbox { flex: 1 1 40%; }
   <div class="menu-card">
     <h3>Game files</h3>
     <div class="row">
+      <button class="btn" id="btnHelp">How to play (H)</button>
+      <button class="btn" id="btnChart">Ships overview (S)</button>
       <button class="btn desk-only" id="btnFolder">Load game folder…</button>
       <button class="btn hidden" id="btnLastFolder">Reload last folder</button>
-      <button class="btn" id="btnChart">Ships overview (S)</button>
-      <button class="btn" id="btnHelp">How to play (H)</button>
       <button class="btn" id="btnReplay">▶ Load replay…</button>
       <label class="toggle"><input type="checkbox" id="optSound" checked> Sound</label>
       <label class="toggle"><input type="checkbox" id="optMusic" checked> Music</label>
@@ -456,10 +470,10 @@ body.mobile .mb.spdbox { flex: 1 1 40%; }
     <div class="sec" id="diceSec"><div id="diceTrack"></div></div>
     <div id="log"></div>
     <div id="sideButtons">
-      <button class="btn small" id="gChart">Ships (S)</button>
-      <button class="btn small" id="gHelp">Help (H)</button>
-      <button class="btn small" id="gAnalysis">Analysis (A)</button>
       <button class="btn small" id="gMenu">Menu (M)</button>
+      <button class="btn small" id="gHelp">Help (H)</button>
+      <button class="btn small" id="gChart">Ships (S)</button>
+      <button class="btn small" id="gAnalysis">Analysis (A)</button>
       <button class="btn small cheat" id="gCheat">Cheat (C)</button>
       <button class="btn small" id="gSound">Sound: on</button>
       <button class="btn small" id="gMusic">Music: on</button>
@@ -548,6 +562,7 @@ spawn;;1;Commander spawns a Fighter
 skip;;0.8;A die had to be skipped
 win;;1;You win
 lose;;1;You lose
+planet;;1;A ship lands on a planet
 </script>
 <script type="text/plain" id="csv-opponents">name;race;difficulty;color;color_alt;description;portrait;portrait_happy;portrait_angry;lookahead;beam;consider_opponent;mistake_chance;mistake_pool;random_move_chance;max_think_ms;aggression;caution;commander_safety;planet_focus;advance;railgun_min_chance;value_F;value_I;value_J;value_D;value_C;quote_start;quote_capture;quote_capture_2;quote_capture_3;quote_loss;quote_loss_2;quote_loss_3;quote_idle;quote_idle_2;quote_idle_3;quote_win;quote_lose
 Dr. Oops;science;Easy;White;Cyan;A curious little lab robot that rolled onto the bridge by accident. Presses every button just to see what it does.;science_e.png;;;1;3;0;40;10;30;600;5;6;6;7;3;30;1;3;3;4;10;Beep! Is this the launch button? Oh. It is.;Beep boop - did that count?;Experiment successful! Boom!;Hypothesis confirmed: kaboom.;Error 404: ship not found.;Oh no, that was the expensive prototype.;Logging this as a learning experience. Beep.;Are you also reading the manual?;I could recalibrate my sensors while you think...;Hello? Is your brain still compiling?;My first win! Can I keep the trophy? Beep!;Fascinating. Rebooting my strategy module.
@@ -1532,6 +1547,7 @@ const AUDIO = (() => {
     phase_jump: () => { tone({ f: 300, f2: 2400, d: 0.25, type: 'sine', vol: 0.18 }); tone({ f: 2400, f2: 600, d: 0.25, type: 'sine', vol: 0.12, delay: 0.25 }); },
     energy_modulation: () => [523, 659, 784, 1046].forEach((f, i) => tone({ f, d: 0.12, type: 'triangle', vol: 0.12, delay: i * 0.06 })),
     spawn: () => [392, 523, 659, 784].forEach((f, i) => tone({ f, d: 0.15, type: 'square', vol: 0.07, delay: i * 0.08 })),
+    planet: () => { [659, 988, 1319].forEach((f, i) => tone({ f, d: 0.35, type: 'triangle', vol: 0.12, delay: i * 0.09 })); tone({ noise: true, f: 6000, f2: 2000, d: 0.5, vol: 0.06, ftype: 'highpass', delay: 0.05 }); },
     skip: () => { tone({ f: 220, d: 0.15, type: 'square', vol: 0.1 }); tone({ f: 165, d: 0.25, type: 'square', vol: 0.1, delay: 0.18 }); },
     win: () => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone({ f, d: 0.25, type: 'triangle', vol: 0.18, delay: i * 0.14 })),
     lose: () => [392, 370, 349, 262].forEach((f, i) => tone({ f, d: 0.4, type: 'triangle', vol: 0.18, delay: i * 0.25 })),
@@ -1844,6 +1860,27 @@ function showHelp() {
   <p><b>Movement:</b> straight line, full range, over other ships and planets, through the wormhole (both wormhole halves are one field). Ending on an enemy destroys it. The sun and the board edge block.</p>
   <p><b>Area Defence:</b> Cannons and Commanders instantly destroy enemy ships next to them after every activation.</p></div>
   <div class="btns"><button class="btn" data-close data-primary>Close (H)</button></div>`, null, 'help');
+}
+// "Planet occupied" banner with a die in the colour of the bonus die
+function announceLandings(prevCells, st) {
+  const seen = new Set();
+  st.ships.forEach((sh, id) => {
+    if (!sh.alive || prevCells[id] === sh.cell) return;
+    const t = B.types[sh.cell];
+    if (t < HX.T_WHITE || t > HX.T_GREEN || seen.has(sh.cell)) return;
+    seen.add(sh.cell);
+    const p = G.players[sh.owner];
+    const kind = t === HX.T_WHITE ? 'player' : t === HX.T_BLUE ? 'blue' : 'green';
+    const fill = kind === 'player' ? p.color : DIE_COLORS[kind];
+    const pip = kind === 'player' ? contrast(p.color) : '#fff';
+    const what = kind === 'player' ? '+1 die each round' : kind === 'blue' ? '+1 blue die each round (movement only)' : '+1 green die each round (special abilities only)';
+    const el = document.createElement('div'); el.className = 'planet-toast';
+    el.style.setProperty('--pc', p.color);
+    el.innerHTML = `<div class="pt-die">${dieSVG(5, fill, pip)}<b>+1</b></div><div><div class="pt-t">Planet occupied</div><div class="pt-n"><span style="color:${p.color}">${esc(p.name)}</span> receives ${what} while holding it</div></div>`;
+    $('popups').appendChild(el);
+    AUDIO.play('planet');
+    setTimeout(() => el.remove(), 2600 / Math.max(0.5, Math.min(2, GS.anim || 1)));
+  });
 }
 function turnToast(text, color) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = text;
@@ -2356,6 +2393,12 @@ function onCellClick(cell, right) {
   const t = currentTargets().find(x => x.cell === cell);
   if (t) { performTarget(t); return; }
   const occ = st.occ[cell];
+  if (sel.ship != null && sel.mode === 'special' && G.rules.types[st.ships[sel.ship].type].special === 'energy_modulation') {
+    // switch the pending ally, otherwise ignore the tap - only Esc / Cancel ends Energy Modulation
+    const base = sel.acts.find(a => a.kind === 'em');
+    if (base && occ >= 0 && (base.allies || []).includes(occ) && !sel.em.subs.some(x => x.ship === occ) && sel.em.subs.length < 2) { sel.em.ally = occ; G.focus = -1; AUDIO.play('select'); refresh(); }
+    return;
+  }
   if (occ >= 0 && sel.ships.includes(occ)) { if (sel.ship === occ) clearShip(); else selectShip(occ); return; }
   if (sel.ship != null && !(sel.mode === 'special' && sel.em.ally != null)) clearShip();
 }
@@ -2457,6 +2500,7 @@ async function execute(action) {
   const die = st.queue[action.die];
   const actor = st.ships[action.ship];
   const before = st.ships.map(s => s.alive);
+  const prevCells = st.ships.map(s => s.alive ? s.cell : -1);
   // remember display positions before applying
   const events = HX.applyAction(st, G.rules, action);
   statsAction(action, die, events);
@@ -2467,6 +2511,7 @@ async function execute(action) {
   await playEvents(events);
   if (!G || G.token !== tok) return;
   syncDisplay();
+  announceLandings(prevCells, st);
   // quotes
   if (st.winner === null) {
     const now = Date.now();
@@ -2783,6 +2828,7 @@ async function replayStep() {
     await playEvents(f.events || []);
     if (!G || G.token !== tok) return;
     syncDisplay();
+    { const pre = deserState(F[i - 1].st); announceLandings(pre.ships.map(x => x.alive ? x.cell : -1), G.st); }
   } else {
     G.st = deserState(f.st); syncDisplay();
     (f.log || []).forEach(([h, c]) => log(h, c)); G.stats = f.stats; G.cheats = f.cheats || 0;
@@ -3372,7 +3418,7 @@ function tapCell(c) {
     const i = ch.findIndex(x => x.action && x.action.kind === 'rail' ? x.action.path.slice(1).includes(c) : x.cell === c);
     if (i >= 0) {
       const t = ch[i];
-      if (t.emAlly != null || G.focus === i) { G.focus = -1; performTarget(t); }
+      if (t.emAlly != null || t.emSub || G.focus === i) { G.focus = -1; performTarget(t); }
       else { G.focus = i; G.kbFocus = true; AUDIO.play('select'); refresh(); }
       return;
     }
@@ -3517,7 +3563,7 @@ async function boot() {
     G.idleSaid = true;
     const q = pickQuote(G.opp, 'quote_idle'); if (q) say(q, null, 5000);
   }, 1000);
-  window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, cellXY, toMenu, MENU };
+  window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, selectDie, cellXY, toMenu, MENU, announceLandings };
 }
 boot();
 // PWA: offline cache (only when served over http(s) with a sw.js next to the page)
