@@ -325,14 +325,16 @@ body.mobile #boardWrap { display: flex; flex-direction: column; min-height: 0; }
 body.mobile #banner { order: 0; position: static; transform: none; margin: 4px auto 0; padding: 4px 14px; font-size: 12px; gap: 6px; max-width: 96%; white-space: nowrap; overflow: hidden; }
 body.mobile #banner .who { font-size: 14px; letter-spacing: .5px; }
 body.mobile #board { order: 1; position: relative; top: auto; bottom: auto; flex: 1; height: auto; min-height: 0; }
-body.mobile #modeBar { order: 2; position: static; transform: none; display: flex; gap: 5px; padding: 5px 6px 6px; flex-wrap: wrap; justify-content: center; }
-body.mobile #modeBar.hidden { display: flex !important; visibility: hidden; height: 62px; padding: 0; }
-body.mobile .mb { min-width: 0; flex: 1 1 30%; padding: 8px 6px 7px; border-radius: 11px; }
+body.mobile #modeBar { order: 2; position: static; transform: none; display: flex; gap: 5px; padding: 5px 6px 6px; flex-wrap: nowrap; justify-content: center; height: 70px; box-sizing: border-box; }
+body.mobile #modeBar.hidden { display: flex !important; visibility: hidden; height: 70px; padding: 0; }
+body.mobile .mb { min-width: 0; flex: 1 1 30%; padding: 6px 5px; border-radius: 11px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
 body.mobile .mb .l { font-size: 13.5px; letter-spacing: .5px; }
 body.mobile .mb .s { font-size: 11px; }
 body.mobile .mb.active { transform: none; }
-body.mobile .mb.info { flex-basis: 100%; }
-body.mobile .mb.dchip { flex: 0 0 auto; min-width: 0; }
+body.mobile .mb.info { flex: 1 1 auto; }
+body.mobile .mb.dchip { flex: 0 0 auto; min-width: 0; max-width: 92px; }
+body.mobile .mb.dchip .l { font-size: 12px; }
+body.mobile .mb.dchip .s { font-size: 10px; }
 body.mobile #shipPanel { display: none; }
 body.mobile #mobBtns { position: absolute; right: 6px; top: 40px; flex-direction: column; gap: 6px; z-index: 6; }
 body.mobile #mobBtns button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: rgba(10,13,28,.85); color: #fff; font-size: 20px; }
@@ -400,6 +402,43 @@ body.mobile .planet-toast .pt-t { font-size: 16px; }
 body.mobile .planet-toast .pt-n { font-size: 12px; }
 body.mobile .planet-toast .pt-die, body.mobile .planet-toast .pt-die svg { width: 42px; height: 42px; }
 .help .credit { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); color: #9aa3c7; font-size: 13px; text-align: center; }
+/* ---- tutorial */
+.startRow { display: flex; gap: 14px; justify-content: center; align-items: stretch; flex-wrap: wrap; }
+.btn.tut { font-size: 17px; padding: 12px 28px; font-weight: 700; border-color: #ffcd3c; color: #ffe08a; }
+.btn.tut:hover { background: rgba(255,205,60,.12); }
+#tutBox { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); z-index: 14;
+  background: rgba(8,10,22,.95); border: 2px solid #ffcd3c; border-radius: 14px; padding: 12px 16px 12px; box-shadow: 0 0 26px rgba(255,205,60,.35), 0 10px 30px rgba(0,0,0,.6);
+  animation: tbin .25s ease-out; }
+#tutBox.hidden { display: none; }
+#tutBox.hint { border-width: 1px; box-shadow: 0 0 16px rgba(255,205,60,.25); }
+#tutBox .tb-ch { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #ffcd3c; margin-bottom: 4px; }
+#tutBox .tb-t { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+#tutBox .tb-x { font-size: 14.5px; line-height: 1.5; color: #e3e7fb; }
+#tutBox .tb-x small { color: #aab2d6; font-size: 12.5px; }
+#tutBox .tb-b { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+#tutBox .btn.go { background: #ffcd3c; color: #1a1400; border: 0; font-weight: 800; }
+#tutBox .btn.go .k { font-size: 11px; opacity: .7; margin-left: 4px; }
+#tutBox.nudge { animation: tbnudge .4s; }
+@keyframes tbin { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes tbnudge { 0%,100% { transform: translateX(-50%); } 25% { transform: translateX(calc(-50% - 8px)); } 75% { transform: translateX(calc(-50% + 8px)); } }
+.tut-glow { outline: 2px solid #ffcd3c; outline-offset: 4px; border-radius: 10px; box-shadow: 0 0 22px rgba(255,205,60,.55); animation: tglow 1s ease-in-out infinite alternate; }
+@keyframes tglow { from { box-shadow: 0 0 8px rgba(255,205,60,.3); } to { box-shadow: 0 0 26px rgba(255,205,60,.75); } }
+body.mobile #tutBox { order: 0; position: static; transform: none; width: auto; margin: 6px 56px 0 8px; padding: 8px 11px; animation: none; flex: none; }
+body.mobile #tutBox.nudge { animation: tbnudge2 .4s; }
+body.mobile #tutBox .tb-b { margin-top: 7px; }
+body.mobile #tutBox .tb-ch { font-size: 10px; letter-spacing: 1px; }
+body.mobile #tutBox .tb-t { font-size: 16px; }
+body.mobile #tutBox .tb-x { font-size: 13px; line-height: 1.4; }
+body.mobile .startRow .btn { width: 100%; }
+#side #tutBox { position: relative; left: auto; top: auto; transform: none; width: auto; margin: 10px 10px 6px; animation: tbin2 .25s ease-out; flex: none; }
+#side #tutBox .tb-t { font-size: 18px; }
+#side #tutBox .tb-x { font-size: 14px; }
+#side #tutBox.nudge { animation: tbnudge2 .4s; }
+@keyframes tbin2 { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes tbnudge2 { 0%,100% { transform: none; } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+#tutBox.idle { opacity: .55; }
+.help .tutline { background: rgba(255,205,60,.1); border: 1px solid rgba(255,205,60,.45); border-radius: 10px; padding: 8px 12px; }
 </style>
 </head>
 <body>
@@ -459,7 +498,7 @@ body.mobile .planet-toast .pt-die, body.mobile .planet-toast .pt-die svg { width
     <input type="file" id="replayInput" accept=".json,application/json" class="hidden">
   </div>
 
-  <button class="btn primary" id="btnStart">START GAME</button>
+  <div class="startRow"><button class="btn primary" id="btnStart">START GAME</button><button class="btn tut" id="btnTut">🎓 Tutorial</button></div>
 </div>
 
 <!-- ============ GAME ============ -->
@@ -1275,7 +1314,150 @@ root.HX = API;
 if (typeof module !== 'undefined') module.exports = API;
 })(typeof self !== 'undefined' ? self : this);
 </script>
-<script>(function () {
+<script>// heXpansion tutorial: scripted scenes (fixed ships, fixed dice, fixed clicks). Pure data + state builder, no DOM.
+(function (root) {
+'use strict';
+// Ships: [type, q, r] in doubled hex coordinates. Labels are generated per owner (F1, F2, ...).
+// Dice tokens: Y = you (bottom), B = bot (top); suffix b = blue, g = green; then the value. e.g. 'Y3', 'Yb3', 'B5'.
+// Steps:
+//   { say, title?, mark?: [[q,r]], glow?: selector }      coach box with "Next"
+//   { you: 'F1', kind?: 'move'|'tf'|'jump'|'rail'|'spawn'|'em', to?: [q,r], em?: [['F2',q,r],...], roll?, hint }
+//   { bot: 'F1', kind?, to: [q,r] }                         scripted opponent activation
+const SCENES = [
+  {
+    chapter: '1 / 5', name: 'Dice & movement', init: 0,
+    you: [['C', 0, 13], ['F', -2, 9], ['J', 2, 11]],
+    bot: [['C', 0, -13], ['F', 2, -9], ['J', -2, -11]],
+    rounds: [['Y2', 'B3', 'Y5']],
+    steps: [
+      { title: 'Welcome to heXpansion', say: 'Two fleets fight for the solar system. You command the ships at the <b>bottom</b>, the Training Bot the ships at the top.<br><br><b>Goal:</b> destroy the enemy <b>Commander (C)</b>.', mark: [[0, 13], [0, -13]] },
+      { title: 'Dice decide everything', say: 'Every round both players roll their dice. The dice are played <b>from the lowest to the highest value</b> – the glowing die is the one being played now.<br><br>The value decides <b>which ships</b> may act and <b>how far</b> they fly.', glow: '#diceTrack' },
+      { you: 'F1', to: [-2, 3], hint: 'Your die shows <b>2</b>. Select your <b>Fighter (F)</b> and fly to the marked field.<br><small>A Fighter flies exactly 3 fields with a 1–4 and 5 fields with a 5–6.</small>' },
+      { title: 'Straight and full range', say: 'Ships always fly in a <b>straight line</b> and always the <b>full distance</b>. They fly over other ships and planets – only the <b>sun</b> and the <b>edge of the board</b> block.<br><br>Moves are mandatory: if a die has no legal move at all, it is skipped.' },
+      { bot: 'F1', to: [2, -3] },
+      { title: 'Every ship flies differently', say: 'Now the Training Bot played its 3. Your next die is a <b>5</b>.<br><br>Each ship type has its own ranges. The panel on the right (or <b>ⓘ</b> on the phone) shows them for the selected ship, <b>Ships (S)</b> shows all of them.' },
+      { you: 'J1', to: [2, 5], hint: 'Fly your <b>Jumper (J)</b> to the marked field.<br><small>Jumper: 2 fields with 1–4, 3 fields with 5–6.</small>' },
+    ],
+  },
+  {
+    chapter: '2 / 5', name: 'Capturing & Area Defence', init: 1,
+    you: [['C', 0, 13], ['F', -6, 3], ['D', 3, 4]],
+    bot: [['C', 0, -13], ['F', 3, -4], ['F', 7, -2], ['J', -2, -11]],
+    rounds: [['B2', 'Y5']],
+    steps: [
+      { title: 'Capturing', say: 'End a move <b>on an enemy ship</b> and it is destroyed.<br><br>Watch out for <b>Cannons (D)</b> and <b>Commanders (C)</b>: they have <b>Area Defence</b>. After every activation they destroy <b>all enemy ships next to them</b>.', mark: [[3, 4]] },
+      { bot: 'F1', to: [3, 2] },
+      { title: 'Area Defence', say: 'The bot flew right next to your Cannon – and was destroyed instantly.<br><br>Never end your move next to an enemy Cannon or Commander!' },
+      { title: 'The wormhole', say: 'The two violet <b>wormhole</b> halves on the left and right edge are <b>one single field</b>. Ships fly into it and continue on the other side.', mark: [[-9, 0]] },
+      { you: 'F1', to: [7, -2], hint: 'Fly your Fighter through the wormhole and land on the enemy Fighter.' },
+      { title: 'Captured!', say: 'Your Fighter flew through the wormhole and destroyed the enemy Fighter on the other side.' },
+    ],
+  },
+  {
+    chapter: '3 / 5', name: 'Planets & double activation', init: 0,
+    you: [['C', 0, 13], ['F', -2, 13], ['J', -5, 4], ['F', 5, 6]],
+    bot: [['C', 0, -13], ['F', -5, -4], ['J', 2, -11]],
+    rounds: [['Y1', 'Y2', 'Y3', 'B4'], ['Y2', 'Yb3', 'Yg4', 'Y5', 'Y6', 'Y6', 'B5', 'B6', 'B6']],
+    steps: [
+      { title: 'Planets', say: 'There are three kinds of planets. Whoever holds a planet <b>at the start of a round</b> gets an <b>extra die</b>:<br>⚪ white planet: +1 die in your colour<br>🔵 blue planet: +1 blue die – <b>movement only</b><br>🟢 green planet: +1 green die – <b>special abilities only</b>', mark: [[-2, 7], [-5, 0], [5, 0]] },
+      { you: 'F1', to: [-2, 7], hint: 'Land your Fighter on the <b>white planet</b>.' },
+      { you: 'J1', to: [-5, 0], hint: 'Now land your Jumper on the <b>blue planet</b>.' },
+      { you: 'F2', to: [5, 0], hint: 'And your second Fighter on the <b>green planet</b>.' },
+      { bot: 'F1', to: [-2, -1] },
+      { title: 'New round, more dice', say: 'You hold three planets, so this round you have <b>4 dice in your colour</b>, <b>1 blue</b> and <b>1 green</b> die. Bonus dice are played right after the player dice of the same value.', glow: '#diceTrack' },
+      { title: 'Double activation', say: 'A ship can be activated <b>once per die colour</b> each round. So the same ship can act with a die in your colour <b>and</b> again with a blue <b>and</b> a green die!<br><br>The small dice on a ship token show which colours it has already used.' },
+      { you: 'F1', to: [1, 4], hint: 'Move the Fighter from the white planet with your <b>2</b>.' },
+      { you: 'F1', to: [-2, 1], hint: 'Blue <b>3</b>: move the <b>same Fighter</b> again – blue dice only allow movement.' },
+      { you: 'F1', kind: 'tf', to: [-2, -1], hint: 'Green <b>4</b>: green dice only allow <b>special abilities</b>. Use the Fighter\'s <b>Target Fire</b> on the enemy next to it.' },
+      { title: 'Triple activation!', say: 'One Fighter acted three times in a single round: player die, blue die, green die. Combining the colours is the key to strong turns.' },
+    ],
+  },
+  {
+    chapter: '4 / 5', name: 'Special abilities', init: 0,
+    you: [['C', 2, 7], ['F', -4, 3], ['F', 3, 8], ['I', 3, 10], ['J', 2, 11], ['D', 5, 4]],
+    bot: [['C', 0, -13], ['F', -4, 1], ['F', 2, 1], ['J', -5, 4], ['J', -2, -11]],
+    rounds: [['Y1', 'Y3', 'Y4', 'Y5', 'Y6']],
+    steps: [
+      { title: 'Special abilities', say: 'Every ship type has a <b>special ability</b>, usable with certain die values. A ship that can use its special with the current die shows a green <b>✦</b>.<br><br>In the bar under the board you choose between <b>Movement</b> and <b>Special</b>. For this lesson you get five dice; the Training Bot pauses.' },
+      { you: 'F1', kind: 'tf', to: [-4, 1], hint: '<b>Fighter – Target Fire</b> (any value): destroy an enemy ship <b>next to</b> the Fighter. Select the Fighter, choose <b>Special</b> and target the enemy.' },
+      { you: 'I1', kind: 'em', em: [['F2', 6, 5], ['J1', 0, 9]], hint: '<b>Interceptor – Energy Modulation</b> (value 3): up to two ships next to it make their short move.<br>Select the Interceptor, choose <b>Special</b>, then click the marked ally and its target – twice – and press <b>Execute</b>.' },
+      { you: 'J1', kind: 'jump', to: [-5, 4], hint: '<b>Jumper – Phase Jump</b> (value 4): teleport next to <b>any</b> of your ships. Jump onto the enemy Jumper next to your Fighter.' },
+      { you: 'D1', kind: 'rail', to: [2, 1], roll: 9, hint: '<b>Cannon – Heavy Railgun</b> (any value): shoots in a straight line at the first enemy. Roll D8 / D12 / D20 (by die value) ≥ distance to hit. Planets block the shot. Fire at the enemy Fighter.' },
+      { you: 'C1', kind: 'spawn', to: [2, 5], hint: '<b>Commander – Assembly</b> (value 6): while standing on a planet, the Commander builds a new Fighter next to it. Build one on the marked field.' },
+      { title: 'All specials seen', say: 'You know all five ships now. Tip: hover over a ship (or tap it and open <b>ⓘ</b>) to read its abilities at any time.' },
+    ],
+  },
+  {
+    chapter: '5 / 5', name: 'Victory', init: 0,
+    you: [['C', 0, 13], ['I', -6, -1], ['F', 4, 7]],
+    bot: [['C', 0, -7], ['F', 3, -8], ['J', -3, -10]],
+    rounds: [['B2', 'Y6']],
+    steps: [
+      { title: 'Final exam', say: 'The enemy Commander left its safe corner. The <b>Interceptor</b> flies exactly as far as the die shows – and you are about to roll a <b>6</b>…', mark: [[0, -7]] },
+      { bot: 'F1', to: [3, -2] },
+      { you: 'I1', to: [0, -7], hint: 'Fly your Interceptor 6 fields onto the enemy <b>Commander</b>!<br><small>Landing on a Commander destroys it before its Area Defence can react.</small>' },
+      { title: 'Victory!', say: 'The enemy Commander is destroyed – <b>you won</b>.<br><br>A game also ends in a <b>draw</b> if only the two Commanders are left, or after a number of rounds without any capture.' },
+    ],
+  },
+];
+
+function cellOf(HX, q, r) { const c = HX.BOARD.cellAt(q, r); if (c < 0) throw new Error('tutorial: no cell at ' + q + ',' + r); return c; }
+// Builds a fresh engine state for a scene.
+function build(HX, scene) {
+  const ships = []; const occ = new Int16Array(HX.BOARD.N).fill(-1);
+  [scene.you, scene.bot].forEach((list, owner) => {
+    const n = {};
+    list.forEach(([type, q, r]) => {
+      n[type] = (n[type] || 0) + 1;
+      const cell = cellOf(HX, q, r);
+      if (occ[cell] >= 0) throw new Error('tutorial: two ships on ' + q + ',' + r);
+      const s = { id: ships.length, owner, type, label: type + n[type], cell, alive: true, exh: 0 };
+      ships.push(s); occ[cell] = s.id;
+    });
+  });
+  return { ships, occ, round: 0, initiative: 1 - (scene.init || 0), queue: [], winner: null, log: [] };
+}
+// Starts the next scripted round: fixed dice, sorted like the real game.
+function roll(HX, st, tokens) {
+  st.round++;
+  st.initiative = 1 - st.initiative;
+  st.ships.forEach(s => { s.exh = 0; });
+  const dice = tokens.map(t => {
+    const m = /^([YB])([bg]?)(\d)$/.exec(t); if (!m) throw new Error('tutorial: bad die ' + t);
+    return { owner: m[1] === 'Y' ? 0 : 1, color: m[2] === 'b' ? 'blue' : m[2] === 'g' ? 'green' : 'player', value: +m[3], used: false };
+  });
+  const cat = d => d.color === 'player' ? 0 : 1;
+  const col = d => d.color === 'player' ? 0 : d.color === 'blue' ? 1 : 2;
+  st.queue = dice.sort((a, b) => a.value - b.value || cat(a) - cat(b) || (a.owner === st.initiative ? 0 : 1) - (b.owner === st.initiative ? 0 : 1) || a.owner - b.owner || col(a) - col(b));
+}
+function shipId(st, owner, label) { const s = st.ships.find(x => x.owner === owner && x.label === label && x.alive); return s ? s.id : -1; }
+// Does an engine action match a scripted step?
+function matches(HX, st, step, a) {
+  const owner = step.you ? 0 : 1;
+  if (a.ship !== shipId(st, owner, step.you || step.bot)) return false;
+  const kind = step.kind || 'move';
+  if (a.kind !== kind) return false;
+  if (kind === 'em') return true;
+  const to = cellOf(HX, step.to[0], step.to[1]);
+  if (kind === 'rail') return a.path.includes(to);
+  return a.to === to;
+}
+// Expected Energy Modulation subs as engine data [{ship, dir}], or null if impossible.
+function emSubs(HX, st, rules, step) {
+  const subs = []; let pv = st;
+  for (const [label, q, r] of step.em) {
+    const id = shipId(st, 0, label); const to = cellOf(HX, q, r);
+    const o = HX.emOptions(pv, rules, id).find(x => x.to === to);
+    if (!o) return null;
+    subs.push({ ship: id, dir: o.dir }); pv = HX.emPreview(st, rules, subs);
+  }
+  return subs;
+}
+root.HX_TUT = { SCENES, build, roll, matches, emSubs, shipId, cellOf };
+if (typeof module !== 'undefined') module.exports = root.HX_TUT;
+})(typeof self !== 'undefined' ? self : this);
+
+(function () {
 'use strict';
 const HX = window.HX;
 const B = HX.BOARD;
@@ -1788,6 +1970,7 @@ function initMenuEvents() {
   $('optSound').onchange = e => { AUDIO.enabled = e.target.checked; };
   $('optMusic').onchange = e => { AUDIO.musicOn = e.target.checked; };
   $('btnStart').onclick = () => { AUDIO.unlock(); startGame(); };
+  $('btnTut').onclick = tutStart;
   document.querySelectorAll('#layoutSeg button').forEach(b => b.onclick = () => { layoutMode = b.dataset.layout; store.set('layout', layoutMode); applyLayout(); });
   $('optSaver').checked = !!store.get('saver', false);
   $('optSaver').onchange = e => store.set('saver', e.target.checked);
@@ -1851,6 +2034,7 @@ function showChart(raceKey) {
 }
 function showHelp() {
   overlay(`<h2>How to play</h2><div class="help">
+  <p class="tutline">New to heXpansion? Play the <b>🎓 Tutorial</b> from the main menu – a short guided game that shows everything step by step.</p>
   <p><b>Goal:</b> destroy the enemy Commander (C).</p>
   <p><b>Rounds:</b> every round both players roll their dice. Dice are used from the lowest to the highest value. On equal values the player with the <b>initiative</b> goes first; blue and green planet dice come after the player-coloured dice of the same value. The initiative changes every round.</p>
   <p><b>Your move:</b> the current die glows in the dice track (left). Select a highlighted ship, choose <b>Movement</b> or the <b>special ability</b> in the bar at the bottom of the board, then pick a target. The right panel shows the selected (or hovered) ship and what it can do.</p>
@@ -1897,34 +2081,43 @@ function popup(text, sub, ms) {
 
 // =================================================================== GAME STATE
 let G = null;
-function startGame(force) {
+function startGame(force, tut) {
   readGameSettings();
-  const rules = HX.makeRules(CFG.shipRows, CFG.settings);
+  // the tutorial always uses the default ship rules so that its texts stay correct
+  const rules = tut ? HX.makeRules(null, {}) : HX.makeRules(CFG.shipRows, CFG.settings);
   const pal = palette();
   const col = n => (pal.find(p => p.name === n) || pal[0]).color;
-  const mode = MENU.mode, pvc = mode === 'pvc', cvc = mode === 'cvc';
+  const mode = tut ? 'tut' : MENU.mode, pvc = tut || mode === 'pvc', cvc = !tut && mode === 'cvc';
   const pick = (slot) => {
     if (force && force[slot] != null && CFG.opponents[force[slot]]) return force[slot];
     const i = oppSlot(slot);
     return i === -1 && CFG.opponents.length ? Math.floor(Math.random() * CFG.opponents.length) : i;
   };
-  const oppIdxs = [cvc ? pick(0) : null, (pvc || cvc) ? pick(1) : null];
+  const oppIdxs = tut ? [null, null] : [cvc ? pick(0) : null, (pvc || cvc) ? pick(1) : null];
   const opps = oppIdxs.map(i => i == null ? null : CFG.opponents[i] || null);
-  if ((pvc || cvc) && (!opps[1] || (cvc && !opps[0]))) { overlay('<p>No computer opponent defined in opponents.csv.</p><div class="btns"><button class="btn" data-close>OK</button></div>'); return; }
+  if (!tut && (pvc || cvc) && (!opps[1] || (cvc && !opps[0]))) { overlay('<p>No computer opponent defined in opponents.csv.</p><div class="btns"><button class="btn" data-close>OK</button></div>'); return; }
   // resolve random colours: computers take their preferred colour, everything else a free random one
   const cn = MENU.colors.slice();
   [0, 1].forEach(i => { if (cn[i] === 'Random' && opps[i]) cn[i] = prefColor(opps[i], cn[1 - i] === 'Random' ? null : cn[1 - i]); });
   [0, 1].forEach(i => { if (cn[i] === 'Random') { const free = pal.filter(p => p.name !== cn[1 - i]); cn[i] = free[Math.floor(Math.random() * free.length)].name; } });
-  const players = [0, 1].map(i => {
+  if (tut) {
+    if (cn[0] === 'Random') cn[0] = pal[0].name;
+    if (cn[1] === 'Random' || cn[1] === cn[0]) cn[1] = (pal.find(p => p.name !== cn[0]) || pal[0]).name;
+  }
+  const players = tut ? [
+    { name: 'You', color: col(cn[0]), colorName: cn[0], human: true, race: raceInfo(MENU.races[0]).key },
+    { name: 'Training Bot', color: col(cn[1]), colorName: cn[1], human: false, race: raceInfo(MENU.races[1]).key },
+  ] : [0, 1].map(i => {
     const ai = !!opps[i];
     return { name: ai ? opps[i].name : pvc ? 'You' : (MENU.names[i] || 'Player ' + (i + 1)), color: col(cn[i]), colorName: cn[i], human: !ai,
       race: ai ? oppRace(opps[i]) : raceInfo(MENU.races[i]).key };
   });
   if (cvc && players[0].name === players[1].name) { players[0].name += ' (1)'; players[1].name += ' (2)'; }
-  const ini = MENU.ini === 'random' ? (Math.random() < 0.5 ? 0 : 1) : +MENU.ini;
+  const ini = tut ? HX_TUT.SCENES[0].init : MENU.ini === 'random' ? (Math.random() < 0.5 ? 0 : 1) : +MENU.ini;
   G = {
     rules, players, mode, pvc, cvc, opps, oppIdxs, oppIdx: oppIdxs[1], opp: opps[1], aiP: opps.map(o => o ? HX.aiParams(o) : null),
-    st: HX.newGame(rules, { firstInitiative: ini }),
+    st: tut ? HX_TUT.build(HX, HX_TUT.SCENES[0]) : HX.newGame(rules, { firstInitiative: ini }),
+    tut: tut ? { si: 0, pi: 0, ri: 0, cur: null } : null,
     rotate: mode === 'pvp' && MENU.rotate, view: { rot: 0, target: 0, zoom: 1, px: 0, py: 0 },
     sel: null, busy: false, disp: [], fx: [], hoverCell: -1, mouse: null, lastQuote: [0, 0], over: false, quoteTimer: [null, null],
     shownStart: false, token: Math.random(), lastTurnOwner: -1, stats: newStats(), lastKillRound: 0,
@@ -1937,11 +2130,12 @@ function startGame(force) {
   $('menu').classList.add('hidden'); $('game').classList.remove('hidden'); $('stars').classList.add('hidden');
   $('log').innerHTML = '';
   $('oppSec').classList.toggle('hidden', !opps.some(Boolean));
-  $('gCheat').classList.toggle('hidden', cvc);
+  $('gCheat').classList.toggle('hidden', cvc || !!tut);
   renderOpp();
   resize();
   AUDIO.startMusic();
-  log(`Game started. <b style="color:${players[ini].color}">${esc(players[ini].name)}</b> has the initiative in round 1.`);
+  if (tut) log(`<b>Tutorial</b> · Chapter ${HX_TUT.SCENES[0].chapter}: ${esc(HX_TUT.SCENES[0].name)}`, 'r');
+  else log(`Game started. <b style="color:${players[ini].color}">${esc(players[ini].name)}</b> has the initiative in round 1.`);
   pushFrame('start');
   [0, 1].forEach((o, k) => { if (opps[o]) { const q = pickQuote(opps[o], 'quote_start'); if (q) setTimeout(() => say(q, null, 3200, o), 600 + k * 1400); } });
   step();
@@ -2254,8 +2448,9 @@ function dieHintChip(d) {
 function selectDie(i) {
   const st = G.st;
   const acts = HX.actionsForDie(st, G.rules, i, { emSimple: true });
-  const ships = [...new Set(acts.map(a => a.ship))];
-  const special = new Set(acts.filter(a => a.kind !== 'move' && a.kind !== 'hold').map(a => a.ship));
+  let ships = [...new Set(acts.map(a => a.ship))];
+  if (G.tut && G.tut.cur && G.tut.cur.you) { const want = HX_TUT.shipId(st, 0, G.tut.cur.you); ships = ships.filter(id => id === want); }
+  const special = new Set(acts.filter(a => a.kind !== 'move' && a.kind !== 'hold' && ships.includes(a.ship)).map(a => a.ship));
   G.sel = { die: i, ship: null, ships, special, acts: [], mode: 'move', em: { subs: [], ally: null } };
   G.focus = -1;
   refresh();
@@ -2264,6 +2459,7 @@ function selectShip(id) {
   const sel = G.sel;
   sel.ship = id;
   sel.acts = HX.actionsForShip(G.st, G.rules, sel.die, id, { emSimple: true });
+  if (G.tut && G.tut.cur && G.tut.cur.you) sel.acts = sel.acts.filter(a => HX_TUT.matches(HX, G.st, G.tut.cur, a));
   const hasMove = sel.acts.some(a => a.kind === 'move' || a.kind === 'hold');
   sel.mode = hasMove ? 'move' : 'special';
   sel.em = { subs: [], ally: null };
@@ -2385,6 +2581,13 @@ function currentTargets() {
       }
     });
   }
+  if (G.tut && sel.mode === 'special') {
+    const exp = tutEmExpected();
+    if (exp) {
+      const k = sel.em.subs.length;
+      return out.filter(t => t.emAlly != null ? k < exp.length && t.emAlly === exp[k].ship : t.emSub ? k < exp.length && t.emSub.ship === exp[k].ship && t.emSub.dir === exp[k].dir : true);
+    }
+  }
   return out;
 }
 function onCellClick(cell, right) {
@@ -2398,23 +2601,186 @@ function onCellClick(cell, right) {
   if (sel.ship != null && sel.mode === 'special' && G.rules.types[st.ships[sel.ship].type].special === 'energy_modulation') {
     // switch the pending ally, otherwise ignore the tap - only Esc / Cancel ends Energy Modulation
     const base = sel.acts.find(a => a.kind === 'em');
-    if (base && occ >= 0 && (base.allies || []).includes(occ) && !sel.em.subs.some(x => x.ship === occ) && sel.em.subs.length < 2) { sel.em.ally = occ; G.focus = -1; AUDIO.play('select'); refresh(); }
+    if (!G.tut && base && occ >= 0 && (base.allies || []).includes(occ) && !sel.em.subs.some(x => x.ship === occ) && sel.em.subs.length < 2) { sel.em.ally = occ; G.focus = -1; AUDIO.play('select'); refresh(); }
     return;
   }
   if (occ >= 0 && sel.ships.includes(occ)) { if (sel.ship === occ) clearShip(); else selectShip(occ); return; }
   if (sel.ship != null && !(sel.mode === 'special' && sel.em.ally != null)) clearShip();
 }
 
+// =================================================================== TUTORIAL
+// A scripted game (src/tutorial.js): fixed ships, fixed dice, only the scripted click is possible.
+function tutStart() { AUDIO.unlock(); startGame(null, true); }
+function tutScene() { return HX_TUT.SCENES[G.tut.si]; }
+function tutStep() { return tutScene().steps[G.tut.pi]; }
+function tutCell(qr) { return HX_TUT.cellOf(HX, qr[0], qr[1]); }
+function tutBox() {
+  let el = $('tutBox');
+  if (!el) { el = document.createElement('div'); el.id = 'tutBox'; }
+  // PC: in the left column under the dice (board stays free); phone: floating over the board
+  if (isMobile()) { if (el.parentNode !== $('boardWrap')) $('boardWrap').appendChild(el); }
+  else if (el.parentNode !== $('side')) $('side').insertBefore(el, $('log'));
+  el.classList.remove('hidden');
+  return el;
+}
+// rolls the next scripted round right away, so that explanations already see the new dice
+function tutRollNow() {
+  const st = G.st; const sc = tutScene();
+  if ((st.queue.length && !HX.roundOver(st)) || G.tut.ri >= sc.rounds.length) return false;
+  HX_TUT.roll(HX, st, sc.rounds[G.tut.ri++]);
+  statsRound();
+  log(`Round ${st.round} - initiative: <b style="color:${G.players[st.initiative].color}">${esc(G.players[st.initiative].name)}</b>`, 'r');
+  pushFrame('round');
+  AUDIO.play('dice_roll');
+  renderPlayers(); renderDice(true); renderBanner(); renderShipPanel(); renderModeBar();
+  return true;
+}
+function tutHide(remove) {
+  const el = $('tutBox'); if (el) { if (remove) el.remove(); else el.classList.add('hidden'); }
+  document.querySelectorAll('.tut-glow').forEach(e => e.classList.remove('tut-glow'));
+  if (G && G.tut) { G.tut.mark = null; G.tut.next = null; }
+}
+// keeps the box in place (no layout jump on the phone) but dims it while things move
+function tutIdle(text) {
+  document.querySelectorAll('.tut-glow').forEach(e => e.classList.remove('tut-glow'));
+  G.tut.mark = null; G.tut.next = null;
+  const el = $('tutBox'); if (!el) return;
+  el.classList.add('idle');
+  if (text) { const x = el.querySelector('.tb-x'); if (x) x.innerHTML = text; }
+}
+function tutHead() { const sc = tutScene(); return `<div class="tb-ch">Tutorial · Chapter ${esc(sc.chapter)} · ${esc(sc.name)}</div>`; }
+// coach box with "Next"; resolves when the player continues
+function tutSay(step) {
+  return new Promise(res => {
+    const el = tutBox(); el.className = 'say';
+    const last = G.tut.si === HX_TUT.SCENES.length - 1 && G.tut.pi === tutScene().steps.length - 1;
+    el.innerHTML = tutHead() + (step.title ? `<div class="tb-t">${esc(step.title)}</div>` : '') + `<div class="tb-x">${step.say}</div>
+      <div class="tb-b"><button class="btn small" id="tutExit">Exit tutorial</button><button class="btn small go" id="tutNext">${last ? 'Finish' : 'Next'} <span class="k">⏎</span></button></div>`;
+    G.tut.mark = (step.mark || []).map(tutCell);
+    if (step.glow) document.querySelectorAll(step.glow).forEach(e => e.classList.add('tut-glow'));
+    const done = () => { if (!G || !G.tut || G.tut.next !== done) return; tutHide(); AUDIO.play('select'); res(); };
+    G.tut.next = done;
+    $('tutNext').onclick = done;
+    $('tutExit').onclick = askMenu;
+  });
+}
+function tutHint() {
+  const step = G.tut.cur; if (!step || !step.you) return;
+  const el = tutBox(); el.className = 'hint';
+  el.innerHTML = tutHead() + `<div class="tb-x">${step.hint || ''}</div>`;
+}
+function tutNudge() {
+  const el = $('tutBox'); if (!el) return;
+  el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+  if (G.tut.cur && G.tut.cur.kind === 'em') popup('Select both marked ships first', 'then press Execute', 1400);
+}
+// runs explanation steps and chapter changes; returns true if step() must stop
+async function tutPre() {
+  const tok = G.token;
+  for (;;) {
+    if (G.tut.pi >= tutScene().steps.length) {
+      if (G.tut.si >= HX_TUT.SCENES.length - 1) { tutFinish(); return true; }
+      tutLoadScene(G.tut.si + 1);
+    }
+    const step = tutStep();
+    if (!step.say) { G.tut.cur = step; G.tut.em = null; return false; }
+    G.busy = true; G.sel = null;
+    if (tutRollNow()) { await sleep(750 / GS.anim); if (!G || G.token !== tok) return true; renderDice(); }
+    refresh();
+    await tutSay(step);
+    if (!G || G.token !== tok) return true;
+    G.busy = false;
+    G.tut.pi++;
+  }
+}
+function tutLoadScene(i) {
+  const sc = HX_TUT.SCENES[i];
+  G.tut.si = i; G.tut.pi = 0; G.tut.ri = 0; G.tut.cur = null;
+  G.st = HX_TUT.build(HX, sc);
+  G.disp = G.st.ships.map(() => ({ x: 0, y: 0, alpha: 1, scale: 1, ghost: null }));
+  G.fx = []; G.sel = null; G.aiPreview = null; G.lastKillRound = 0; G.lastTurnOwner = -1; G.focus = -1;
+  syncDisplay(); resetZoom();
+  $('log').innerHTML = '';
+  log(`<b>Tutorial</b> · Chapter ${esc(sc.chapter)}: ${esc(sc.name)}`, 'r');
+  AUDIO.play('dice_roll');
+  refresh();
+}
+// the engine action for the current scripted step (EM gets its scripted sub-moves)
+function tutAction() {
+  const step = G.tut.cur; const st = G.st;
+  const g = HX.currentGroup(st);
+  const a = HX.actionsForDie(st, G.rules, g[0], { emSimple: true }).find(x => HX_TUT.matches(HX, st, step, x));
+  if (!a) return null;
+  return a.kind === 'em' ? Object.assign({}, a, { subs: HX_TUT.emSubs(HX, st, G.rules, step) || [] }) : a;
+}
+function tutEmExpected() {
+  const step = G.tut && G.tut.cur; if (!step || step.kind !== 'em') return null;
+  if (!G.tut.em) G.tut.em = HX_TUT.emSubs(HX, G.st, G.rules, step);
+  return G.tut.em;
+}
+function tutAllowed(a) {
+  const step = G.tut.cur; if (!step) return false;
+  const die = G.st.queue[a.die];
+  if (step.bot) return die && die.owner === 1;
+  if (!die || die.owner !== 0 || !HX_TUT.matches(HX, G.st, step, a)) return false;
+  if (a.kind !== 'em') return true;
+  const exp = tutEmExpected() || [];
+  return a.subs.length === exp.length && a.subs.every((x, i) => x.ship === exp[i].ship && x.dir === exp[i].dir);
+}
+async function tutBot() {
+  const tok = G.token;
+  const a = tutAction();
+  if (!a) { console.error('tutorial: scripted bot move not possible', G.tut.cur); tutFinish(); return; }
+  G.sel = null; G.busy = true; refresh();
+  const el = tutBox(); el.className = 'hint idle'; el.innerHTML = tutHead() + `<div class="tb-x"><b>Training Bot</b> plays its die ${esc(dieName(G.st.queue[a.die]))}…</div>`;
+  await sleep(650 / GS.anim);
+  if (!G || G.token !== tok) return;
+  G.aiPreview = { ship: a.ship, cell: a.to != null ? a.to : (a.path ? a.path[a.path.length - 1] : null) };
+  renderShipPanel();
+  await sleep(550 / GS.anim);
+  if (!G || G.token !== tok) return;
+  G.busy = false;
+  execute(a);
+}
+// cells to ring in gold: explanation marks, or the next thing to click
+function tutMarks() {
+  if (!G.tut) return [];
+  if (G.tut.mark) return G.tut.mark;
+  const step = G.tut.cur, sel = G.sel;
+  if (!step || !step.you || !sel || G.busy) return [];
+  const sid = HX_TUT.shipId(G.st, 0, step.you);
+  if (sel.ship == null) return sid >= 0 ? [G.st.ships[sid].cell] : [];
+  if (step.kind === 'em') {
+    const exp = tutEmExpected() || []; const k = sel.em.subs.length;
+    if (sel.mode !== 'special' || k >= exp.length) return [];
+    if (sel.em.ally == null) { const pv = HX.emPreview(G.st, G.rules, sel.em.subs); return [pv.ships[exp[k].ship].cell]; }
+    return [tutCell(step.em[k].slice(1))];
+  }
+  return step.to ? [tutCell(step.to)] : [];
+}
+function tutFinish() {
+  if (!G) return;
+  G.over = true; G.sel = null; tutHide(true); refresh();
+  store.set('tutDone', true);
+  AUDIO.play('win');
+  const o = overlay(`<h2>Tutorial complete 🎓</h2><div>You know the dice, movement, capturing, planets, double activation and all five special abilities.<br><br>Ready for a real game? Start with an <b>Easy</b> opponent.</div>
+    <div class="btns"><button class="btn" id="tutMenu" data-primary>Main menu ⏎</button><button class="btn" id="tutAgain">Repeat tutorial</button></div>`, null, 'tutdone');
+  $('tutMenu').onclick = () => { o.close(); toMenu(); };
+  $('tutAgain').onclick = () => { o.close(); toMenu(); tutStart(); };
+}
+
 // =================================================================== FLOW
 async function step() {
   if (!G || G.busy || G.over) return;
+  if (G.tut && await tutPre()) return;
   const st = G.st; const tok = G.token;
-  if (st.winner !== null) return gameOver();
+  if (st.winner !== null) return G.tut ? tutFinish() : gameOver();
   if (!st.queue.length || HX.roundOver(st)) {
     const X = +S('draw_no_capture_rounds', 20);
-    if (X > 0 && st.round - G.lastKillRound >= X) { st.winner = 'draw'; st.drawReason = 'no_capture'; return gameOver(); }
+    if (!G.tut && X > 0 && st.round - G.lastKillRound >= X) { st.winner = 'draw'; st.drawReason = 'no_capture'; return gameOver(); }
     G.busy = true;
-    HX.startRound(st, G.rules);
+    if (G.tut) HX_TUT.roll(HX, st, HX_TUT.SCENES[G.tut.si].rounds[G.tut.ri++] || []);
+    else HX.startRound(st, G.rules);
     statsRound();
     log(`Round ${st.round} - initiative: <b style="color:${G.players[st.initiative].color}">${esc(G.players[st.initiative].name)}</b>`, 'r');
     pushFrame('round');
@@ -2445,7 +2811,8 @@ async function step() {
     G.lastTurnOwner = owner;
     const pl = G.players[owner];
   }
-  if (G.players[owner].human) { beginHuman(); return; }
+  if (G.players[owner].human) { beginHuman(); if (G.tut) tutHint(); return; }
+  if (G.tut) return tutBot();
   // computer
   if (G.cvc && G.sim.paused && !G.sim.stepOnce) { G.sel = null; refresh(); return; }
   G.sim.stepOnce = false;
@@ -2497,6 +2864,7 @@ function aiChoose(st, P) {
 
 async function execute(action) {
   if (!G || G.busy) return;
+  if (G.tut && !tutAllowed(action)) { tutNudge(); return; }
   const st = G.st; const tok = G.token;
   G.busy = true;
   const die = st.queue[action.die];
@@ -2504,7 +2872,8 @@ async function execute(action) {
   const before = st.ships.map(s => s.alive);
   const prevCells = st.ships.map(s => s.alive ? s.cell : -1);
   // remember display positions before applying
-  const events = HX.applyAction(st, G.rules, action);
+  const events = HX.applyAction(st, G.rules, action, G.tut && G.tut.cur && G.tut.cur.roll ? { roll: G.tut.cur.roll } : undefined);
+  if (G.tut) { G.tut.pi++; G.tut.cur = null; G.tut.em = null; tutIdle(); }
   statsAction(action, die, events);
   G.sel = null;
   logAction(action, die, events);
@@ -2867,6 +3236,7 @@ function rpStep() { if (!G || !G.replay || G.rp.done) return; if (!G.sim.paused)
 function rpSpeed(dd) { if (!G || !G.replay) return; G.sim.speed = Math.max(0, Math.min(SIM_SPEEDS.length - 1, G.sim.speed + dd)); store.set('simSpeed', G.sim.speed); applyReplaySpeed(); refresh(); }
 function toMenu() {
   if (G) G.token = -1;
+  tutHide(true);
   G = null;
   if (worker) { worker.terminate(); worker = null; }
   AUDIO.stopMusic();
@@ -3195,6 +3565,12 @@ function frame(now) {
       upright(end.x, end.y - R * 1.25, () => label(a.target >= 0 ? `${Math.round(a.p * 100)}% (D${a.sides} ≥ ${a.dist})` : (a.path.length > 1 ? 'no target' : ''), R));
     }
   }
+  // tutorial: gold ring on the next thing to click / explained cells
+  if (G.tut) tutMarks().forEach(c => B.cells[c].phys.forEach((p, i) => {
+    const q = cellXY(c, i); const k = 0.5 + 0.5 * Math.sin(now / 200);
+    hexPath(q.x, q.y, R * (1.08 + 0.12 * k)); ctx.lineWidth = R * 0.11; ctx.strokeStyle = `rgba(255,205,60,${0.55 + 0.45 * k})`;
+    ctx.shadowColor = '#ffcd3c'; ctx.shadowBlur = R * 0.5; ctx.stroke(); ctx.shadowBlur = 0;
+  }));
   // AI preview
   if (G.aiPreview) {
     const d = G.disp[G.aiPreview.ship];
@@ -3505,6 +3881,7 @@ window.addEventListener('keydown', e => {
   }
   if (lower === 'm') { if (G) { e.preventDefault(); askMenu(); } return; }
   if (!G || G.over) return;
+  if (G.tut && G.tut.next) { if (k === 'Enter' || k === ' ') { e.preventDefault(); G.tut.next(); } return; }
   if (G.cvc || G.replay) {
     const r = !!G.replay;
     if (k === ' ' || k === 'Enter') { e.preventDefault(); (r ? rpToggle : simToggle)(); }
@@ -3560,12 +3937,12 @@ async function boot() {
   ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(ev => window.addEventListener(ev, markInput, { passive: true }));
   setInterval(() => {
     const secs = +S('idle_quote_seconds', 15);
-    if (!G || !G.pvc || G.over || !secs || G.idleSaid || !humanTurn()) return;
+    if (!G || !G.pvc || !G.opp || G.over || !secs || G.idleSaid || !humanTurn()) return;
     if (Date.now() - (G.lastInput || Date.now()) < secs * 1000) return;
     G.idleSaid = true;
     const q = pickQuote(G.opp, 'quote_idle'); if (q) say(q, null, 5000);
   }, 1000);
-  window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, selectDie, cellXY, toMenu, MENU, announceLandings };
+  window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, selectDie, cellXY, toMenu, MENU, announceLandings, tutStart };
 }
 boot();
 // PWA: offline cache (only when served over http(s) with a sw.js next to the page)
