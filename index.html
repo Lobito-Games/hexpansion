@@ -619,6 +619,20 @@ body.mobile .on-grid { grid-template-columns: 1fr; }
 body.mobile .on-code { font-size: 42px; letter-spacing: 10px; }
 .pl .mv { font-variant-numeric: tabular-nums; color: #b9ffd6; font-weight: 600; } .pl .mv:empty { display: none; } .pl .mv.low { color: #ff8a8a; }
 #gEmote:disabled { opacity: .55; }
+/* accounts */
+.pf-acct { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.pf-acct.guest span { color: #ffc56b; }
+.ac-tabs { margin: 0 0 12px; }
+.ac-form { display: flex; flex-direction: column; gap: 10px; min-width: min(420px, 82vw); }
+.ac-f input { width: 100%; box-sizing: border-box; font-size: 16px; }
+.ac-info { font-size: 13.5px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.05); color: var(--muted); }
+.ac-info.ok { background: rgba(61,220,132,.12); color: #b9ffd6; } .ac-info.warn { background: rgba(255,184,107,.14); color: #ffd9a8; }
+.ac-priv { font-size: 11.5px; color: var(--muted); opacity: .8; margin-top: 14px; max-width: 520px; }
+.ac-who { margin: -4px 0 6px; }
+.on-code.ac-code { font-size: 34px; letter-spacing: 6px; padding-left: 6px; user-select: text; }
+.ac-f { text-align: left; }
+.ac-f input[type=text], .ac-f input[type=password], .on-join input, #acDelPw { background: #0b0f20; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 16px; width: 100%; box-sizing: border-box; }
+.ac-f input:focus, .on-join input:focus { outline: none; border-color: #6f8cff; box-shadow: 0 0 0 2px rgba(111,140,255,.3); }
 </style>
 </head>
 <body>
@@ -739,6 +753,7 @@ animation_speed;1;Animation speed factor (2 = twice as fast)
 ai_min_delay_ms;700;Minimum pause before each computer move so you can follow it
 idle_quote_seconds;15;Player vs Computer: the opponent says something after this many seconds without input (0 = off)
 online_server;wss://5-222-17-183.sslip.io/ws;Online 1v1: address of the game server for pages that do not come from the game server itself (GitHub Pages, a file on the PC)
+account_transfer_max_points;4999;Accounts: a guest profile can be taken into a new account up to this many points (higher = the account starts fresh)
 skip_popup_ms;2200;How long the "impossible move - skipped" popup stays
 grid_center_x;0.49876;Hex grid calibration: x of board centre (fraction of image width)
 grid_center_y;0.49726;Hex grid calibration: y of board centre (fraction of image height)
@@ -2035,7 +2050,7 @@ async function load(s) {
   refreshUnlocks(true); await save();
   return P;
 }
-async function save() { try { return await store.save(JSON.stringify(P)); } catch (e) { return false; } }
+async function save() { P.mtime = Date.now(); try { return await store.save(JSON.stringify(P)); } catch (e) { return false; } }
 function get() { return P; }
 
 function rowFor(type, key) { return DEF.unlocks.find(r => r.type === type && r.key === String(key).toLowerCase()); }
@@ -2179,12 +2194,47 @@ async function importText(text) {
   const d = JSON.parse(text);
   const prof = d && d.format === 'hexpansion-profile' ? d.profile : d;
   if (!prof || typeof prof !== 'object' || !prof.stats) throw new Error('This is not a heXpansion profile file.');
-  P = migrate(prof); refreshUnlocks(true); await save(); return P;
+  const ep = (P.epoch || 0) + 1; P = migrate(prof); P.epoch = ep; refreshUnlocks(true); await save(); return P;
 }
-async function reset() { P = blank(); refreshUnlocks(true); await save(); return P; }
+async function reset() { const ep = (P.epoch || 0) + 1; P = blank(); P.epoch = ep; refreshUnlocks(true); await save(); return P; }
+// replace the profile in memory (account sync); does not save
+function replace(obj) { P = migrate(obj); refreshUnlocks(true); return P; }
+// Merges two copies of one profile (two devices played at the same time). A reset or import (higher epoch) wins completely.
+// Otherwise: counters take the higher value, records where lower is better take the lower one, medals/unlocks are united,
+// settings (name, icon, preferences ...) come from the copy saved last.
+const MERGE_LOWER = ['fastestWin', 'minLostWin', 'fewestSurvivorsWin', 'fastestLoss'];
+const FROM_NEWER = ['name', 'icon', 'iconBg', 'unlockAll', 'prefs', 'elo', 'history', 'streak', 'id', 'created', 'v', 'fromGuest'];
+function merge(a, b) {
+  a = migrate(JSON.parse(JSON.stringify(a))); b = migrate(JSON.parse(JSON.stringify(b)));
+  if ((a.epoch || 0) !== (b.epoch || 0)) return (a.epoch || 0) > (b.epoch || 0) ? a : b;
+  const newer = (b.mtime || 0) >= (a.mtime || 0) ? b : a, older = newer === a ? b : a;
+  const deep = (x, y, path) => {
+    if (typeof x === 'number' && typeof y === 'number') return Math.max(x, y);
+    if (typeof x === 'boolean' || typeof y === 'boolean') return !!x || !!y;
+    if (x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x) && !Array.isArray(y)) {
+      const o = {};
+      new Set(Object.keys(x).concat(Object.keys(y))).forEach(k => {
+        if (path === 'stats' && MERGE_LOWER.includes(k)) {
+          const vx = x[k], vy = y[k];
+          o[k] = vx == null ? vy : vy == null ? vx : (typeof vx === 'number' && typeof vy === 'number' ? Math.min(vx, vy) : (newer === b ? vy : vx));
+        } else if (path === 'stats' && k === 'streak') o[k] = newer.stats.streak;
+        else o[k] = k in x ? (k in y ? deep(x[k], y[k], path ? path + '.' + k : k) : x[k]) : y[k];
+      });
+      return o;
+    }
+    return newer === b ? (y === undefined ? x : y) : (x === undefined ? y : x);
+  };
+  const out = deep(older, newer, '');
+  FROM_NEWER.forEach(k => { if (newer[k] !== undefined) out[k] = newer[k]; });
+  // unlocks: keep the first time something was reached
+  out.unlocked = Object.assign({}, a.unlocked);
+  Object.keys(b.unlocked || {}).forEach(k => { out.unlocked[k] = out.unlocked[k] ? Math.min(out.unlocked[k], b.unlocked[k]) : b.unlocked[k]; });
+  out.mtime = Math.max(a.mtime || 0, b.mtime || 0); out.epoch = a.epoch || 0;
+  return out;
+}
 
 root.HXP = { VERSION, LocalStore, MemoryStore, setDefs, load, save, get, isUnlocked, earned, check, progress, validate, titleFor, icons,
-  scoreGame, recordGame, recordTutorial, recordCheat, recordEvent, setUnlockAll, update, setPref, exportText, importText, reset, slug, rowFor, defs: () => DEF };
+  scoreGame, recordGame, recordTutorial, recordCheat, recordEvent, setUnlockAll, update, setPref, exportText, importText, reset, replace, merge, migrate, slug, rowFor, defs: () => DEF };
 if (typeof module !== 'undefined') module.exports = root.HXP;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -2853,6 +2903,7 @@ function buildMenu() {
     MENU.races[+el.dataset.p] = el.dataset.r; store.set('races', MENU.races); buildMenu(); });
   $('playerRows').querySelectorAll('input[type=text]').forEach(el => el.oninput = () => { MENU.names[+el.dataset.p] = el.value; store.set('names', MENU.names); });
   $('optSound').checked = AUDIO.enabled; $('optMusic').checked = AUDIO.musicOn;
+  setTimeout(accountNudge, 500);
 }
 function initMenuEvents() {
   document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { MENU.mode = b.dataset.mode; store.set('mode', MENU.mode); buildMenu(); });
@@ -3603,11 +3654,13 @@ function renderProfileCard() {
       <div class="pf-bar"><i style="width:${Math.round(t.frac * 100)}%"></i></div>
       <div class="pf-sub"><b>${fmt(P.points)}</b> points · ${toNext}</div>
       ${P.unlockAll ? '<div class="pf-warn">🔓 Unlock everything is on – points and medals are paused</div>' : ''}
+      ${accountCardHTML()}
     </div>
     <div class="pf-elo" title="Elo rating - only for online 1v1 games against other players"><div class="lbl">Elo</div><div class="val">${elo ? fmt(P.elo.rating) : '—'}</div><div class="sub">${elo ? esc(elo.name) : 'Online 1v1'}</div></div>
     <div class="pf-btns"><button class="btn" id="btnProfile">Edit profile</button><button class="btn" id="btnAch">🏅 Achievements</button></div>
   </div>`;
   $('btnProfile').onclick = showProfileEditor; $('btnAch').onclick = showAchievements;
+  if ($('btnAcct')) $('btnAcct').onclick = () => showAccount();
   $('optUnlockAll').checked = !!P.unlockAll;
 }
 // background and music chosen in the profile
@@ -3670,8 +3723,8 @@ function showProfileEditor() {
         <h4>Background</h4><div class="pe-bgs">${bgs}</div>
         <h4>Music</h4><div class="pe-mus">${mus}</div>
         <h4>Progress backup</h4>
-        <div class="row"><button class="btn" id="peExp">⬇ Export progress</button><button class="btn" id="peImp">⬆ Import progress…</button><button class="btn danger" id="peReset">Reset progress…</button></div>
-        <div class="status">Your progress is stored in this browser on this device only. Export it as a file to keep a backup or to move it to another device or browser.</div>
+        <div class="row"><button class="btn" id="peExp">⬇ Export progress</button>${acct() ? '' : '<button class="btn" id="peImp">⬆ Import progress…</button>'}<button class="btn danger" id="peReset">Reset progress…</button></div>
+        <div class="status">${acct() ? `Your progress is saved in your account <b>${esc(acct().username)}</b> and comes along on every device. You can still export a copy as a file.` : 'As a guest your progress is stored in this browser on this device only. Export it as a file to keep a backup, or create an account to have it on all your devices.'}</div>
       </div>
       <div class="btns"><button class="btn" id="peSave" data-primary>Save</button><button class="btn" data-close>Cancel</button></div>
       <input type="file" id="peFile" accept=".json,application/json" class="hidden">`, null, 'profile');
@@ -3692,14 +3745,14 @@ function showProfileEditor() {
       a.href = URL.createObjectURL(blob); a.download = `heXpansion_profile_${(P.name || 'playername').replace(/[^a-z0-9]+/gi, '_')}_${new Date().toISOString().slice(0, 10)}.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     };
-    $('peImp').onclick = () => $('peFile').click();
+    if ($('peImp')) $('peImp').onclick = () => $('peFile').click();
     $('peFile').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
       try { await HXP.importText(await f.text()); delete P._draft; ov.close(); fixMenuLocks(); applyProfileLooks(); buildMenu(); popup('Progress imported', fmt(HXP.get().points) + ' points', 1800); }
       catch (err) { popup('Import failed', err.message, 2600); }
     };
     $('peReset').onclick = () => {
-      const o2 = overlay(`<h2>Reset progress?</h2><div>All points, medals, unlocks and statistics in this browser are deleted. Export a backup first if you might want them back.</div>
+      const o2 = overlay(`<h2>Reset progress?</h2><div>All points, medals, unlocks and statistics ${acct() ? 'in your account (on all devices)' : 'in this browser'} are deleted. Export a backup first if you might want them back.</div>
         <div class="btns"><button class="btn danger" id="rsYes">Delete my progress</button><button class="btn" data-close data-primary>Cancel</button></div>`, null, 'reset');
       $('rsYes').onclick = async () => { await HXP.reset(); o2.close(); fixMenuLocks(); applyProfileLooks(); buildMenu(); popup('Progress reset', '', 1500); };
     };
@@ -5375,12 +5428,14 @@ function onlineURL() {
 }
 // guest identity: a random secret kept in this browser (?player=2 gives a second identity for testing in two tabs)
 function onlineToken() {
+  const ac = typeof acct === 'function' ? acct() : null; if (ac && ac.token) return ac.token; // signed in: the account
   const slot = (new URLSearchParams(location.search).get('player') || '').replace(/[^0-9a-z]/gi, '').slice(0, 8);
   const k = 'onlineToken' + slot;
   let t = store.get(k, null);
   if (!t) { const a = new Uint8Array(24); crypto.getRandomValues(a); t = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); store.set(k, t); }
   return t;
 }
+function guestToken() { const ac = store.get('account', null); store.set('account', null); const t = onlineToken(); store.set('account', ac); return t; }
 function onlineProfile() {
   const P = HXP.get(); const pal = palette();
   let color = MENU.colors && MENU.colors[0]; if (!pal.some(p => p.name === color)) color = pal[Math.floor(Math.random() * pal.length)].name;
@@ -5686,6 +5741,188 @@ function onlineAutoJoin() {
   MENU.mode = 'online'; buildMenu(); showOnline();
 }
 
+// =================================================================== PLAYER ACCOUNTS
+// Guests play with the progress saved in this browser. An account (username + password) keeps the progress on the
+// server and on every device. Guest progress can be taken into a NEW account up to account_transfer_max_points.
+const ACCT_CACHE = 'hexpansion.profile.account', GUEST_KEY = 'hexpansion.profile.v1';
+const SYNC = { dirty: false, timer: null, busy: false, status: '' };
+function acct() { return store.get('account', null); }
+function setAcct(a) { store.set('account', a); }
+function transferMax() { return +S('account_transfer_max_points', 4999); }
+function apiBase() {
+  if (/^https?:$/.test(location.protocol) && !/github\.io$/i.test(location.hostname)) return location.origin;
+  const u = onlineURL(); return u ? u.replace(/^ws/, 'http').replace(/\/ws$/, '') : '';
+}
+async function apiCall(method, path, body, token) {
+  const base = apiBase(); if (!base) return { code: 0, b: { error: 'Accounts are not available in this version.' } };
+  try {
+    const r = await fetch(base + path, { method, headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    let b = {}; try { b = await r.json(); } catch (e) { b = {}; }
+    return { code: r.status, b };
+  } catch (e) { return { code: 0, b: { error: 'Server not reachable – check your internet connection.' } }; }
+}
+// profile storage for accounts: a local copy (works offline) that is sent to the server shortly after every change
+function AccountStore() {
+  return {
+    kind: 'account',
+    async load() { try { return localStorage.getItem(ACCT_CACHE); } catch (e) { return null; } },
+    async save(text) { try { localStorage.setItem(ACCT_CACHE, text); } catch (e) { /* ignore */ } SYNC.dirty = true; store.set('acctDirty', true); scheduleSync(); return true; },
+  };
+}
+function scheduleSync(ms) { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncNow, ms == null ? 1200 : ms); }
+async function syncNow() {
+  const a = acct(); if (!a || SYNC.busy || !SYNC.dirty) return;
+  SYNC.busy = true; SYNC.dirty = false;
+  const prof = Object.assign({}, HXP.get()); delete prof._draft;
+  const r = await apiCall('PUT', '/api/profile', { baseRev: a.rev || 0, profile: prof }, a.token);
+  SYNC.busy = false;
+  if (r.code === 200) {
+    const cur = acct(); if (!cur || cur.token !== a.token) return;
+    cur.rev = r.b.rev; setAcct(cur);
+    if (!SYNC.dirty) store.set('acctDirty', false);
+    if (r.b.merged && r.b.profile) { HXP.replace(r.b.profile); try { localStorage.setItem(ACCT_CACHE, JSON.stringify(HXP.get())); } catch (e) { /* ignore */ } afterProfileSwap(); }
+    SYNC.status = 'saved';
+  } else if (r.code === 401) { await accountLocalLogout(); popup('Signed out', 'Please log in again', 2400); }
+  else { SYNC.dirty = true; SYNC.status = 'offline'; scheduleSync(30000); }
+  if (!G) renderProfileCard();
+}
+window.addEventListener('online', () => { if (SYNC.dirty) scheduleSync(300); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && SYNC.dirty) syncNow(); });
+function afterProfileSwap() { if (G) return; fixMenuLocks(); applyProfileLooks(); buildMenu(); }
+
+// boot: guests load the browser profile; accounts fetch the newest copy (max. 4 s, else the local copy is used)
+async function accountBoot() {
+  const a = acct();
+  if (!a) { await HXP.load(HXP.LocalStore(GUEST_KEY)); return; }
+  const r = await Promise.race([apiCall('GET', '/api/profile', null, a.token), sleep(4000).then(() => ({ code: 0 }))]);
+  if (r.code === 401) { await accountLocalLogout(true); NET.bootMsg = 'Signed out – please log in again.'; return; }
+  if (r.code === 200) {
+    const dirty = store.get('acctDirty', false);
+    if (!dirty || !localStorage.getItem(ACCT_CACHE)) { if (r.b.profile) localStorage.setItem(ACCT_CACHE, JSON.stringify(r.b.profile)); a.rev = r.b.rev; setAcct(a); }
+  }
+  await HXP.load(AccountStore());
+}
+async function accountStart(r, freshName) {
+  setAcct({ username: r.b.username, token: r.b.token, rev: r.b.rev || 0 });
+  store.set('acctDirty', false);
+  if (r.b.profile) localStorage.setItem(ACCT_CACHE, JSON.stringify(r.b.profile)); else localStorage.removeItem(ACCT_CACHE);
+  await HXP.load(AccountStore());
+  if (!r.b.profile) await HXP.update({ name: freshName || r.b.username });
+  if (r.b.rating && r.b.games) await HXP.update({ elo: Object.assign({}, HXP.get().elo, { rating: r.b.rating, games: r.b.games }) });
+  onlineReconnect(); fixMenuLocks(); applyProfileLooks(); buildMenu();
+}
+async function accountLocalLogout(quiet) {
+  store.set('account', null); store.set('acctDirty', false); SYNC.dirty = false; clearTimeout(SYNC.timer);
+  try { localStorage.removeItem(ACCT_CACHE); } catch (e) { /* ignore */ }
+  await HXP.load(HXP.LocalStore(GUEST_KEY));
+  onlineReconnect();
+  if (!quiet) { fixMenuLocks(); applyProfileLooks(); buildMenu(); }
+}
+function onlineReconnect() { if (NET.ws) { NET.closing = true; try { NET.ws.close(); } catch (e) { /* ignore */ } NET.ws = null; } NET.me = null; NET.status = 'off'; }
+
+// ---- dialogs
+const PRIVACY = 'Stored on the game server: your username, your password (only as a secure hash), your game progress and online results. No e-mail, nothing else. You can delete your account at any time.';
+function acctField(id, label, type, extra) { return `<div class="field ac-f"><label for="${id}">${label}</label><input type="${type || 'text'}" id="${id}" ${extra || ''} autocomplete="off" spellcheck="false"></div>`; }
+function showAccount(view, msg) {
+  AUDIO.unlock();
+  const a = acct(); const P = HXP.get();
+  if (!apiBase()) { overlay('<h2>Account</h2><div>Accounts are not available in this version.</div><div class="btns"><button class="btn" data-close data-primary>OK</button></div>', null, 'account'); return; }
+  const err = msg ? `<div class="status on-err" id="acErr">${esc(msg)}</div>` : '<div class="status on-err" id="acErr"></div>';
+  if (a) {
+    const st = SYNC.dirty ? '⏳ waiting to sync (offline?)' : '☁ saved';
+    const ov = overlay(`<h2>Account</h2><div class="ac-who">Signed in as <b>${esc(a.username)}</b> · ${st}</div>
+      <div class="on-note">Your progress is saved in your account and comes along on every device where you log in.</div>
+      <div class="btns"><button class="btn" id="acOut">Log out</button><button class="btn danger" id="acDel">Delete account…</button><button class="btn" data-close data-primary>Close</button></div>
+      <div class="ac-priv">${esc(PRIVACY)}</div>`, null, 'account');
+    $('acOut').onclick = async () => { $('acOut').disabled = true; if (SYNC.dirty) await syncNow(); await apiCall('POST', '/api/logout', {}, a.token); ov.close(); await accountLocalLogout(); popup('Logged out', 'you play as a guest now', 1800); };
+    $('acDel').onclick = () => {
+      const o2 = overlay(`<h2>Delete account?</h2><div>Your account <b>${esc(a.username)}</b>, all progress in it and your Elo rating are deleted from the server. This cannot be undone.</div>
+        ${acctField('acDelPw', 'Password to confirm', 'password')}<div class="status on-err" id="acErr"></div>
+        <div class="btns"><button class="btn danger" id="acDelYes">Delete my account</button><button class="btn" data-close data-primary>Cancel</button></div>`, null, 'account');
+      $('acDelYes').onclick = async () => {
+        const r = await apiCall('POST', '/api/delete', { password: $('acDelPw').value }, a.token);
+        if (r.code !== 200) { $('acErr').textContent = r.b.error || 'Error'; return; }
+        o2.close(); await accountLocalLogout(); popup('Account deleted', '', 1800);
+      };
+    };
+    return;
+  }
+  view = view || 'create';
+  const tabs = `<div class="seg ac-tabs"><button data-v="create" class="${view === 'create' ? 'on' : ''}">Create account</button><button data-v="login" class="${view === 'login' || view === 'recover' ? 'on' : ''}">Log in</button></div>`;
+  let body;
+  if (view === 'create') {
+    const pts = P.points || 0, max = transferMax();
+    const tr = pts <= 0 ? '' : pts <= max ? `<div class="ac-info ok">✓ Your progress (<b>${fmt(pts)}</b> points) is moved into the account.</div>`
+      : `<div class="ac-info warn">Your guest progress (<b>${fmt(pts)}</b> points) is too large to move into an account (up to ${fmt(max)} points). The account <b>starts fresh</b> – your guest progress stays in this browser and is back when you log out.</div>`;
+    body = `${acctField('acUser', 'Username (3–16 letters, digits, _ -)', 'text', 'maxlength="16"')}${acctField('acPw', 'Password (at least 8 characters)', 'password')}${acctField('acPw2', 'Repeat password', 'password')}
+      ${tr}${err}<div class="btns"><button class="btn primary" id="acGo" data-primary>${pts > max ? 'Create account with a fresh start' : 'Create account'}</button><button class="btn" data-close>Maybe later</button></div>`;
+  } else if (view === 'login') {
+    body = `${acctField('acUser', 'Username', 'text', 'maxlength="16"')}${acctField('acPw', 'Password', 'password')}
+      ${(P.points || 0) > 0 ? '<div class="ac-info">Your guest progress in this browser stays separate – it is back when you log out.</div>' : ''}
+      ${err}<div class="btns"><button class="btn primary" id="acGo" data-primary>Log in</button><button class="btn" id="acForgot">Forgot password?</button><button class="btn" data-close>Cancel</button></div>`;
+  } else {
+    body = `<div class="on-note" style="margin-top:0">Enter the recovery code you got when you created the account. No code? Ask the game admin to reset your password.</div>
+      ${acctField('acUser', 'Username', 'text', 'maxlength="16"')}${acctField('acCode', 'Recovery code', 'text', 'maxlength="16" placeholder="XXXX-XXXX-XXXX"')}${acctField('acPw', 'New password (at least 8 characters)', 'password')}
+      ${err}<div class="btns"><button class="btn primary" id="acGo" data-primary>Set new password</button><button class="btn" id="acBack">Back</button></div>`;
+  }
+  overlay(`<h2>${view === 'recover' ? 'Forgot password' : 'Your account'}</h2>${view === 'recover' ? '' : tabs}<div class="ac-form">${body}</div><div class="ac-priv">${esc(PRIVACY)}</div>`, null, 'account');
+  document.querySelectorAll('.ac-tabs button').forEach(b => b.onclick = () => showAccount(b.dataset.v));
+  if ($('acForgot')) $('acForgot').onclick = () => showAccount('recover');
+  if ($('acBack')) $('acBack').onclick = () => showAccount('login');
+  const showErr = t => { $('acErr').textContent = t; };
+  const go = async () => {
+    const u = $('acUser').value.trim(), pw = $('acPw').value;
+    const btn = $('acGo'); btn.disabled = true; showErr('');
+    let r;
+    if (view === 'create') {
+      if (pw !== $('acPw2').value) { btn.disabled = false; return showErr('The passwords are not the same.'); }
+      const pts = P.points || 0, take = pts > 0 && pts <= transferMax();
+      const prof = take ? Object.assign({}, HXP.get()) : null; if (prof) delete prof._draft;
+      r = await apiCall('POST', '/api/register', { username: u, password: pw, guestToken: guestToken(), profile: prof });
+      if (r.code === 200) { if (take) { try { localStorage.removeItem(GUEST_KEY); } catch (e) { /* ignore */ } } await accountStart(r, P.name && P.name !== 'PlayerName' ? P.name : u); showRecoveryCode(r.b.recoveryCode, true); return; }
+    } else if (view === 'login') {
+      r = await apiCall('POST', '/api/login', { username: u, password: pw });
+      if (r.code === 200) { closeOverlay(); await accountStart(r); popup('Welcome back, ' + r.b.username, fmt(HXP.get().points) + ' points', 2000); return; }
+    } else {
+      r = await apiCall('POST', '/api/recover', { username: u, code: $('acCode').value, password: pw });
+      if (r.code === 200) { await accountStart(r); showRecoveryCode(r.b.recoveryCode, false); return; }
+    }
+    btn.disabled = false; showErr(r.b.error || 'Something went wrong.');
+  };
+  $('acGo').onclick = go;
+  document.querySelectorAll('.ac-form input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+  setTimeout(() => { const f = $('acUser'); if (f) f.focus(); }, 50);
+}
+function showRecoveryCode(code, isNew) {
+  const ov = overlay(`<h2>${isNew ? 'Account created!' : 'New password set'}</h2>
+    <div>Write down your <b>recovery code</b>. With it you can set a new password if you ever forget yours. It is shown only now.</div>
+    <div class="on-code ac-code" id="acCodeBig">${esc(code)}</div>
+    <div class="btns" style="justify-content:center"><button class="btn" id="acCopy">📋 Copy code</button></div>
+    <div class="btns"><button class="btn primary" id="acOk" data-primary>I have saved it</button></div>`, null, 'account');
+  $('acCopy').onclick = e => { try { navigator.clipboard.writeText(code); e.target.textContent = '✓ Copied'; } catch (err) { /* ignore */ } };
+  $('acOk').onclick = () => ov.close();
+}
+// reminders for guests: at Ensign, and once more shortly before progress becomes too large to move
+function accountNudge() {
+  if (acct() || !apiBase() || overlayOpen() || G) return;
+  const pts = HXP.get().points || 0, max = transferMax();
+  let txt = null;
+  if (pts >= 4000 && pts <= max && !store.get('nudgeLast', false)) { store.set('nudgeLast', true); store.set('nudgeEnsign', true);
+    txt = `<h2>Keep your progress?</h2><div>You have <b>${fmt(pts)}</b> points. Progress up to ${fmt(max)} points can be moved into an account – after that an account starts fresh.</div>`; }
+  else if (pts >= 1000 && !store.get('nudgeEnsign', false)) { store.set('nudgeEnsign', true);
+    txt = `<h2>You are an Ensign now!</h2><div>Create an account to keep your progress safe and play on all your devices. As a guest, your progress lives only in this browser and can get lost.</div>`; }
+  if (!txt) return;
+  const ov = overlay(`${txt}<div class="on-note">You can do this any time later with <b>Create account</b> on your profile card.</div>
+    <div class="btns"><button class="btn primary" id="nuGo" data-primary>Create account</button><button class="btn" data-close>Maybe later</button></div>`, null, 'nudge');
+  $('nuGo').onclick = () => { ov.close(); showAccount('create'); };
+}
+function accountCardHTML() {
+  if (!apiBase()) return '';
+  const a = acct();
+  if (a) return `<div class="pf-acct"><span>👤 <b>${esc(a.username)}</b> · ${SYNC.dirty ? '⏳ not synced yet' : '☁ saved'}</span><button class="btn small" id="btnAcct">Account</button></div>`;
+  return `<div class="pf-acct guest"><span>Guest · progress only in this browser</span><button class="btn small" id="btnAcct">Create account / Log in</button></div>`;
+}
+
 // =================================================================== BOOT
 async function boot() {
   readEmbedded();
@@ -5700,7 +5937,7 @@ async function boot() {
   }
   await loadAllImages();
   await AUDIO.load();
-  await HXP.load(HXP.LocalStore('hexpansion.profile.v1'));
+  await accountBoot();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
   readGameSettings();
   $('gSound').textContent = 'Sound: ' + (AUDIO.enabled ? 'on' : 'off');
@@ -5718,6 +5955,7 @@ async function boot() {
     G.idleSaid = true;
     const q = pickQuote(G.opp, 'quote_idle'); if (q) say(q, null, 5000);
   }, 1000);
+  if (NET.bootMsg) popup(NET.bootMsg, '', 2600);
   onlineAutoJoin();
   window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, selectDie, cellXY, toMenu, MENU, announceLandings, tutStart, sunTap, physXY, showOnline, NET };
 }
