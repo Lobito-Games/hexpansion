@@ -738,7 +738,7 @@ rotate_board_pvp;1;Player vs Player: rotate the board towards the active player 
 animation_speed;1;Animation speed factor (2 = twice as fast)
 ai_min_delay_ms;700;Minimum pause before each computer move so you can follow it
 idle_quote_seconds;15;Player vs Computer: the opponent says something after this many seconds without input (0 = off)
-online_server;;Online 1v1: address of the game server, e.g. wss://hexpansion.example.com/ws (empty = the server the page comes from)
+online_server;wss://5-222-17-183.sslip.io/ws;Online 1v1: address of the game server for pages that do not come from the game server itself (GitHub Pages, a file on the PC)
 skip_popup_ms;2200;How long the "impossible move - skipped" popup stays
 grid_center_x;0.49876;Hex grid calibration: x of board centre (fraction of image width)
 grid_center_y;0.49726;Hex grid calibration: y of board centre (fraction of image height)
@@ -5367,11 +5367,11 @@ const EMOTES = [
 const NET = { ws: null, status: 'off', me: null, retry: 0, view: null, err: '', lobby: null, queued: 0, want: null, closing: false };
 window.__hxNet = NET;
 
+// the game server also serves the game: a page from there talks to its own server;
+// elsewhere (GitHub Pages, a file on the PC) the address comes from settings.csv (online_server)
 function onlineURL() {
-  const s = String(S('online_server', '') || '').trim();
-  if (s) return s;
   if (/^https?:$/.test(location.protocol) && !/github\.io$/i.test(location.hostname)) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-  return '';
+  return String(S('online_server', '') || '').trim();
 }
 // guest identity: a random secret kept in this browser (?player=2 gives a second identity for testing in two tabs)
 function onlineToken() {
