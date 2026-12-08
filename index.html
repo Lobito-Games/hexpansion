@@ -642,7 +642,7 @@ table.lb .rk { width: 38px; text-align: center; font-weight: 700; } table.lb .vl
 table.lb .gm { text-align: right; color: var(--muted); font-size: 12.5px; } table.lb .tt { color: var(--muted); font-size: 12.5px; }
 table.lb tr.me td { background: rgba(111,140,255,.16); } .lb-you { font-size: 11px; background: #6f8cff; color: #fff; border-radius: 99px; padding: 1px 7px; margin-left: 4px; }
 .lb-g { font-size: 11px; color: var(--muted); } tr.lb-gap td { text-align: center; color: var(--muted); padding: 2px; }
-body.mobile table.lb .tt { display: none; }
+body.mobile table.lb { font-size: 13px; } body.mobile table.lb td, body.mobile table.lb th { padding-left: 5px; padding-right: 5px; } body.mobile table.lb .tt { font-size: 11px; line-height: 1.2; } body.mobile table.lb .nm { word-break: break-word; }
 .lb-more { justify-content: center; margin-top: 8px; }
 
 /* ===================================================================== MAIN MENU "command deck" (2026-12-07) */
@@ -776,6 +776,34 @@ body.saver .so-pic, body.saver .opp .pic, body.saver [id^=oppImg], body.saver .e
   body:not(.mobile) .tile .ttag { font-size: 9.5px; padding: 2px 7px; }
 }
 @media (max-width: 1240px) { body:not(.mobile) .pf2-links { grid-template-columns: repeat(2, 1fr); } body:not(.mobile) .pf2-stats { margin-top: 8px; } body:not(.mobile) #menu.nm .pf-card { padding: 12px 16px; } }
+
+/* bottom sheet header: grab bar + close button, stays visible while the sheet content scrolls */
+.msheet-top { display: none; }
+body.mobile .msheet-top { display: block; position: sticky; top: -8px; z-index: 3; margin: -8px -16px 6px; padding: 8px 16px 4px; background: rgb(14,18,36); }
+body.mobile .msheet-top .msheet-grab { margin: 2px auto 6px; }
+.msheet-x { position: absolute; right: 10px; top: 6px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font-size: 17px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.msheet-x:active { background: rgba(255,255,255,.16); }
+body.mobile .mconf { overscroll-behavior: contain; touch-action: pan-y; }
+
+/* faction cards: all the same height, picture at the top (an ability name on two lines no longer makes one bigger) */
+.races { align-items: stretch; }
+.races > .status { align-self: center; }
+.race { justify-content: flex-start; }
+.race img { flex: none; }
+.race span { line-height: 1.15; text-align: center; }
+
+/* bonus dice: owner's colour with a blue (movement) / green (special) glow and a tiny symbol below */
+.bdie { display: inline-flex; flex-direction: column; align-items: center; }
+.bdie > svg { filter: drop-shadow(0 0 3px var(--gc)) drop-shadow(0 0 7px var(--gc)); }
+.bdie .bic-w { display: block; margin-top: 3px; width: 9px; height: 9px; filter: drop-shadow(0 0 2px currentColor); line-height: 0; }
+.bdie svg.bic { width: 9px !important; height: 9px !important; display: block; }
+.die .bdie > svg { width: 34px; height: 34px; }
+.die.cur .bdie > svg { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 5px var(--gc)) drop-shadow(0 0 10px var(--gc)); }
+body.mobile .die .bdie > svg { width: 24px; height: 24px; }
+body.mobile .bdie .bic-w, body.mobile .bdie svg.bic { width: 7px !important; height: 7px !important; }
+body.mobile .bdie .bic-w { margin-top: 2px; }
+.ov-legend .bdie { vertical-align: middle; flex-direction: row; gap: 3px; } .ov-legend .bdie .bic-w { margin: 0; }
+.planet-toast .pt-die .bdie > svg { filter: drop-shadow(0 0 6px var(--gc)) drop-shadow(0 0 14px var(--gc)); }
 </style>
 </head>
 <body>
@@ -800,7 +828,7 @@ body.saver .so-pic, body.saver .opp .pic, body.saver [id^=oppImg], body.saver .e
       <div class="pf-card" id="profileCard"></div>
       <div class="msum" id="mSummary"></div>
       <div class="mconf" id="mConf">
-        <div class="msheet-grab" id="mSheetClose"></div>
+        <div class="msheet-top"><div class="msheet-grab" id="mSheetClose"></div><button class="msheet-x" id="mSheetX" aria-label="Close">✕</button></div>
         <div id="oppSection" class="msec"><h3>Opponent</h3><div class="opps" id="oppList"></div></div>
         <div id="onlineSection" class="msec hidden"></div>
         <div id="fleetSection" class="msec">
@@ -1008,7 +1036,7 @@ warlord_kragg;Warlord Kragg;military;Nightmare;Orange;Red;Ironclad's old rival a
 <script type="text/plain" id="csv-races">key;name;tint;description;ship_F;ship_I;ship_J;ship_D;ship_C;commander_special;commander_special_name;commander_special_values;commander_special_description
 science;Science;#7f8a99;Metallic research fleet - clean engineering and precise lines.;images/races/science/fighter.svg;images/races/science/interceptor.svg;images/races/science/jumper.svg;images/races/science/deep_space_cannon.svg;images/races/science/commander.svg;assembly;Assembly;6;Only on a planet: build a new Fighter in an empty adjacent hex (max. 10 Fighters).
 crystal;Crystal;#7fa8c7;Living crystal - shards of light with a glowing core.;images/races/crystal/fighter.svg;images/races/crystal/interceptor.svg;images/races/crystal/jumper.svg;images/races/crystal/deep_space_cannon.svg;images/races/crystal/commander.svg;drift;Drift;1-6;An own ship within 2x die value hexes starts drifting (until it swaps). A drifting ship can use its movement to swap places with another drifting ship of yours - at any distance. The swap ends the drift of both.
-organic;Organic;#3a3540;Dark bio-ships - grown, not built.;images/races/organic/fighter.svg;images/races/organic/interceptor.svg;images/races/organic/jumper.svg;images/races/organic/deep_space_cannon.svg;images/races/organic/commander.svg;poison;Poison;1-6;Give an own ship within 2x die value hexes a permanent poison token. A ship that destroys it by landing on it is poisoned: a countdown of 4 goes down at every round end and every activation of that ship - at 0 it is destroyed. The Commander starts with a token.
+organic;Organic;#3a3540;Dark bio-ships - grown, not built.;images/races/organic/fighter.svg;images/races/organic/interceptor.svg;images/races/organic/jumper.svg;images/races/organic/deep_space_cannon.svg;images/races/organic/commander.svg;poison;Poison;1-6;Give an own ship within 3x die value hexes a permanent poison token. A ship that destroys it by landing on it is poisoned: it is destroyed right after its next own activation (a die used on exactly that ship - being moved by another ship does not count). The Commander starts with a token.
 military;Military;#7b8063;Armoured war machines in olive drab.;images/races/military/fighter.svg;images/races/military/interceptor.svg;images/races/military/jumper.svg;images/races/military/deep_space_cannon.svg;images/races/military/commander.svg;tractor_beam;Tractor Beam;1-6;Pull any ship on a straight line in sight (planets and the sun block) up to X hexes towards the Commander (X = die value) - at most next to it. Landing on a ship destroys it.
 </script>
 <script type="text/plain" id="csv-unlocks">type;key;name;condition;hint;file;description;secret
@@ -1339,24 +1367,18 @@ function diceCounts(st, rules, owner) {
   return { player, blue, green, nightmare };
 }
 
-// End of a round: poison countdowns go down by one; at 0 the ship is destroyed. Returns the events.
-// startRound calls it automatically, the UI calls it first to animate the result.
-// poison countdown: starts at 4, goes down at every round end and every time the poisoned ship is activated
-const POISON_COUNTDOWN = 4;
+// Poison (Organic): a poisoned ship is destroyed right after its next own activation (a die used on exactly
+// this ship - being moved by an Interceptor's Energy Modulation does not count). No countdown, nothing at round end.
+const POISON_COUNTDOWN = 1;   // s.pz is a flag now (kept as a number for old replays / saves)
 function poisonTick(st, s, events) {
-  s.pz--;
-  events.push({ t: 'poison_tick', ship: s.id, left: s.pz });
-  if (s.pz <= 0) destroy(st, s.id, 'poison', events);
+  s.pz = 0;
+  events.push({ t: 'poison_tick', ship: s.id, left: 0 });
+  destroy(st, s.id, 'poison', events);
 }
 function endRound(st, rules) {
   const events = [];
   if (st.round <= 0 || st.tickedRound === st.round) return events;
-  st.tickedRound = st.round;
-  for (const s of st.ships) {
-    if (!s.alive || !s.pz) continue;
-    poisonTick(st, s, events);
-  }
-  if (events.length) checkWinner(st);
+  st.tickedRound = st.round;            // (poison no longer ticks at the end of a round)
   st.lastTick = events;
   return events;
 }
@@ -1489,7 +1511,7 @@ function specialActions(st, rules, s, value, out, extra, opts) {
       break;
     case 'poison':
       for (const a of st.ships) {
-        if (!a.alive || a.owner !== s.owner || a.tok || cellDist(s.cell, a.cell) > 2 * value) continue;
+        if (!a.alive || a.owner !== s.owner || a.tok || cellDist(s.cell, a.cell) > 3 * value) continue;
         out.push(Object.assign({ kind: 'poison', ship: s.id, target: a.id, to: a.cell }, extra));
       }
       break;
@@ -1614,7 +1636,7 @@ function placeShip(st, id, to, events, cause) {
   if (e >= 0 && e !== id) {
     const victim = st.ships[e];
     destroy(st, e, cause || 'ram', events);
-    // landing on a ship with a poison token poisons the lander (countdown 3, goes down at the end of each round)
+    // landing on a ship with a poison token poisons the lander: it dies after its next own activation
     if (victim.tok && !s.pz) { s.pz = POISON_COUNTDOWN; s.pzBy = victim.owner; events.push({ t: 'poisoned', ship: id, by: victim.owner, cell: to }); }
   }
   if (st.occ[s.cell] === id) st.occ[s.cell] = -1;
@@ -1741,7 +1763,7 @@ function applyAction(st, rules, a, opts) {
   }
   s.exh |= COLOR_BIT[die.color];
   die.used = true;
-  // an already poisoned ship loses one countdown step every time it is activated
+  // a ship that was already poisoned before this activation dies now
   if (pzBefore && s.alive && s.pz) poisonTick(st, s, events);
   areaDefence(st, rules, events);
   checkWinner(st);
@@ -1894,14 +1916,15 @@ function evaluate(st, rules, me, P) {
     thMe = blendThreats(thMe, exactThreatMap(st, rules, me), 0.95, 0.4);
   }
   let mat = 0, danger = 0, attack = 0, planets = 0, adv = 0, cmdDanger = 0, cmdAttack = 0, venom = 0, cmdFront = 0, myC = null;
-  const PZ = [0, 0.95, 0.85, 0.72, 0.6];
+  // poisoned: an ordinary ship has one last action left, a poisoned Commander can never move again (it would die)
+  const PZ_SHIP = 0.6, PZ_CMD = 15;
   for (const s of st.ships) {
     if (!s.alive) continue;
     const v = val(s.type);
     // poison: a poisoned ship is (almost) lost, a poisoned Commander almost decides the game; tokens deter captures
     if (s.pz) {
-      if (s.type === 'C') venom += (s.owner === me ? -1 : 1) * (200000 + 100000 / s.pz);
-      else mat += (s.owner === me ? -1 : 1) * v * PZ[Math.min(4, s.pz)];
+      if (s.type === 'C') venom += (s.owner === me ? -1 : 1) * 100 * PZ_CMD;
+      else mat += (s.owner === me ? -1 : 1) * v * PZ_SHIP;
     }
     if (s.tok) mat += (s.owner === me ? 1 : -1) * (s.type === 'C' ? 0.6 : 0.25) * Math.max(1, v);
     // drift: drifting ships form a permanent swap network (the Commander gains an escape route)
@@ -2921,6 +2944,14 @@ function dieSVG(value, fill, pip) {
   return `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="${fill}" stroke="rgba(0,0,0,.35)" stroke-width="4"/>` +
     P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${pip}"/>`).join('') + '</svg>';
 }
+// bonus dice (blue = movement only, green = special only): die in the owner's colour, blue/green glow, small symbol below
+const BONUS_ICON = {
+  blue: '<svg viewBox="0 0 24 24" class="bic"><path d="M4 5 L11 12 L4 19 M12 5 L19 12 L12 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  green: '<svg viewBox="0 0 24 24" class="bic"><path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="currentColor"/></svg>'
+};
+function bonusDie(value, kind, ownerColor, withIcon = true) {
+  return `<span class="bdie" style="--gc:${DIE_COLORS[kind]}">${dieSVG(value, ownerColor, contrast(ownerColor))}${withIcon ? `<span class="bic-w" style="color:${DIE_COLORS[kind]}">${BONUS_ICON[kind]}</span>` : ''}</span>`;
+}
 function contrast(hex) {
   const c = hex.replace('#', ''); const n = parseInt(c.length === 3 ? c.replace(/./g, '$&$&') : c, 16);
   const r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
@@ -2999,7 +3030,7 @@ function raceSelector(p, pal) {
     const o = CFG.opponents[oppSlot(p)];
     if (!o) return `<div class="races"><div class="race on fixed" style="--rt:#3a4060"><span style="font-size:30px;line-height:46px">?</span><span>Random</span></div><div class="status" style="margin:0">revealed when the game starts</div></div>`;
     const r = raceInfo(oppRace(o)); const src = shipSrc('C', 1, color, r.key);
-    return `<div class="races"><div class="race on fixed" style="--rt:${r.tint}">${src ? `<img src="${src.url}">` : ''}<span>${esc(r.name)}</span></div><div class="status" style="margin:0">set per opponent in opponents.csv</div></div>`;
+    return `<div class="races"><div class="race on fixed" style="--rt:${r.tint}">${src ? `<img src="${src.url}">` : ''}<span>${esc(r.name)}</span></div><div class="status" style="margin:0">the opponent's own fleet</div></div>`;
   }
   return `<div class="races">${raceList().map(r => { const src = shipSrc('C', 0, color, r.key); const ok = raceUnlocked(r.key);
     return `<div class="race ${MENU.races[p] === r.key ? 'on' : ''} ${ok ? '' : 'locked'}" data-p="${p}" data-r="${esc(r.key)}" style="--rt:${r.tint}" title="${esc(ok ? (r.description || '') : '🔒 ' + lockHint('race', r.key))}">${src ? `<img src="${src.url}">` : ''}<span>${esc(r.name)}<small>${esc(factionSpecial(r.key).name)}</small></span>${ok ? '' : `<i class="lk">🔒</i>`}</div>`; }).join('')}</div>`;
@@ -3113,7 +3144,8 @@ function initMenuEvents() {
   $('btnHelpTop').onclick = () => showHelp(); $('btnChartTop').onclick = () => showChart();
   $('btnSettings').onclick = showSettings; $('btnSettingsBack').onclick = hideSettings;
   $('btnSetBackup').onclick = () => showProfileEditor();
-  $('mSheetClose').onclick = () => document.body.classList.remove('msheet');
+  $('mSheetClose').onclick = $('mSheetX').onclick = closeSheet;
+  initSheetGestures();
   document.querySelectorAll('#iniSeg button').forEach(b => b.onclick = () => { MENU.ini = b.dataset.ini; buildMenu(); });
   $('rotateBoard').onchange = e => { MENU.rotate = e.target.checked; store.set('rotate', MENU.rotate); };
   $('optUnlockAll').onchange = e => toggleUnlockAll(e.target.checked);
@@ -3196,8 +3228,8 @@ function showChart(raceKey) {
   }).join('');
   const legend = `<div class="ov-legend">
     <span>${dieSVG(5, color, contrast(color))} Player die: movement or special</span>
-    <span>${dieSVG(5, DIE_COLORS.blue, '#fff')} Blue die: movement only</span>
-    <span>${dieSVG(5, DIE_COLORS.green, '#fff')} Green die: special only</span>
+    <span>${bonusDie(5, 'blue', color)} Blue bonus die: movement only</span>
+    <span>${bonusDie(5, 'green', color)} Green bonus die: special only</span>
     <span>Movement: straight line, full range · ending on an enemy destroys it</span></div>`;
   const tabs = raceList().length > 1 ? `<div class="seg" style="margin-bottom:14px">${raceList().map(r => `<button data-race="${esc(r.key)}" class="${r.key === race ? 'on' : ''}">${esc(r.name)}</button>`).join('')}</div>` : '';
   overlay(`<h2 style="margin-top:0">Ships</h2>${tabs}<div class="status" style="margin:-6px 0 10px">All factions fly the same ships – only the <b>Commander's ability</b> differs.</div><div class="ov-grid">${cards}</div>${legend}<div class="btns"><button class="btn" data-close data-primary>Close (S)</button></div>`, null, 'ships');
@@ -3238,7 +3270,7 @@ function announceLandings(prevCells, st) {
     const what = kind === 'player' ? '+1 die each round' : kind === 'blue' ? '+1 blue die each round (movement only)' : '+1 green die each round (special abilities only)';
     const el = document.createElement('div'); el.className = 'planet-toast';
     el.style.setProperty('--pc', p.color);
-    el.innerHTML = `<div class="pt-die">${dieSVG(5, fill, pip)}<b>+1</b></div><div><div class="pt-t">Planet occupied</div><div class="pt-n"><span style="color:${p.color}">${esc(p.name)}</span> receives ${what} while holding it</div></div>`;
+    el.innerHTML = `<div class="pt-die">${kind === 'player' ? dieSVG(5, fill, pip) : bonusDie(5, kind, p.color, false)}<b>+1</b></div><div><div class="pt-t">Planet occupied</div><div class="pt-n"><span style="color:${p.color}">${esc(p.name)}</span> receives ${what} while holding it</div></div>`;
     $('popups').appendChild(el);
     AUDIO.play('planet');
     setTimeout(() => el.remove(), 2600 / Math.max(0.5, Math.min(2, GS.anim || 1)));
@@ -3421,14 +3453,13 @@ function renderDice(rolling) {
   const humanPick = g.length > 1 && G.players[st.queue[g[0]].owner].human && new Set(g.map(i => st.queue[i].color)).size > 1;
   $('diceTrack').innerHTML = st.queue.map((d, i) => {
     const owner = G.players[d.owner];
-    const fill = d.color === 'player' ? owner.color : DIE_COLORS[d.color];
-    const pip = d.color === 'player' ? contrast(owner.color) : '#fff';
+    const fill = owner.color, pip = contrast(owner.color);
     const isCur = g.includes(i);
     const pick = humanPick && isCur;
     const sel = G.sel && G.sel.die === i;
     return `<div class="die ${d.used ? 'used' : ''} ${isCur ? 'cur' : ''} ${pick ? 'pick' : ''} ${pick && sel ? 'sel' : ''} ${rolling ? 'rolling' : ''} ${d.nm ? 'nm' : ''}" data-i="${i}"
       title="${esc(owner.name)} - ${d.nm ? 'Nightmare die (an extra player die)' : d.color === 'player' ? 'player die' : d.color + ' die (' + (d.color === 'blue' ? 'movement only' : 'special only') + ')'}: ${d.value}">
-      ${d.nm ? '<span class="nm-mist"></span>' : ''}${dieSVG(d.value, d.nm ? '#2a0f4a' : fill, d.nm ? '#e9d5ff' : pip)}${d.color !== 'player' || d.nm ? `<span class="own" style="background:${owner.color}"></span>` : ''}</div>`;
+      ${d.nm ? '<span class="nm-mist"></span>' : ''}${d.nm ? dieSVG(d.value, '#2a0f4a', '#e9d5ff') + `<span class="own" style="background:${owner.color}"></span>` : d.color !== 'player' ? bonusDie(d.value, d.color, owner.color) : dieSVG(d.value, fill, pip)}</div>`;
   }).join('');
   if (humanPick) $('diceTrack').querySelectorAll('.die.pick').forEach(el => el.onclick = () => { selectDie(+el.dataset.i); });
 }
@@ -3601,7 +3632,7 @@ function renderShipPanel() {
         <div class="dice">${diceIcons(s.type === 'C' ? HX.commanderSpecial(G.st, G.rules, s.owner).vals : T.specialVals)}${T.special === 'heavy_railgun' ? `<span>&nbsp;D8 ${valuesText(G.rules.railD8)} · D12 ${valuesText(G.rules.railD12)} · D20 ${valuesText(G.rules.railD20)}</span>` : ''}</div>
         <div class="d">${esc(specialDesc(s.type, s.owner))}</div></div>
       ${s.tok ? `<div class="sp-act passive"><div class="top"><span class="k">☣</span><span class="n">Poison token</span><span class="st">permanent</span></div><div class="d">A ship that destroys this ship by landing on it gets poisoned.</div></div>` : ''}
-      ${s.pz ? `<div class="sp-act passive"><div class="top"><span class="k">☠</span><span class="n">Poisoned</span><span class="st">countdown ${s.pz}</span></div><div class="d">Goes down at every round end and every time this ship is activated. At 0 the ship is destroyed.</div></div>` : ''}
+      ${s.pz ? `<div class="sp-act passive"><div class="top"><span class="k">☠</span><span class="n">Poisoned</span><span class="st">last action</span></div><div class="d">This ship is destroyed right after its next own activation (a die used on it). Being moved by another ship does not count.</div></div>` : ''}
       ${s.drift ? `<div class="sp-act passive"><div class="top"><span class="k">≈</span><span class="n">Drifting</span><span class="st">until swap</span></div><div class="d">Can swap places with another drifting ship of yours as its movement (at any distance). The swap ends the drift of both.</div></div>` : ''}
       ${T.areaDefence ? '<div class="sp-act passive"><div class="top"><span class="k">∞</span><span class="n">Area Defence</span><span class="st">passive</span></div><div class="d">After every activation, enemy ships next to this ship are destroyed.</div></div>' : ''}
     </div>`;
@@ -3633,7 +3664,7 @@ function contextHTML(mi) {
     else if (sp === 'phase_jump') hint = 'Choose a hex next to one of your other ships to teleport there.';
     else if (sp === 'assembly') hint = 'Choose an empty hex next to the Commander to spawn a Fighter.';
     else if (sp === 'tractor_beam') hint = `Choose a ship on a straight line (orange) - it is pulled up to ${mi.d.value} hex${mi.d.value === 1 ? '' : 'es'} towards the Commander. Point at it to see where it lands.`;
-    else if (sp === 'poison') hint = `Choose an own ship within ${2 * mi.d.value} hexes (green) - it gets a permanent poison token.`;
+    else if (sp === 'poison') hint = `Choose an own ship within ${3 * mi.d.value} hexes (green) - it gets a permanent poison token.`;
     else if (sp === 'drift') hint = `Choose an own ship within ${2 * mi.d.value} hexes (cyan) - it drifts until it swaps places with another drifting ship (as its movement).`;
     else if (sp === 'heavy_railgun') hint = `Choose a firing direction. Hit if the D${HX.railSides(G.rules, mi.d.value)} roll ≥ distance.`;
     else if (sp === 'energy_modulation') {
@@ -4233,7 +4264,6 @@ async function step() {
         if (!G || G.token !== tok) return;
         tick.forEach(e => {
           if (e.t === 'destroy') { statsKill(e.ship, null, 'poison'); log(`<span style="color:#b6ff6a">☠</span> ${shipTag(e.ship)} succumbs to the poison`); }
-          else if (e.t === 'poison_tick' && e.left > 0) log(`<span style="color:#b6ff6a">☠</span> ${shipTag(e.ship)}: poison countdown ${e.left}`);
         });
         syncDisplay(); pushFrame('tick', { events: tick });
         if (st.winner !== null) { G.busy = false; return gameOver(); }
@@ -4390,8 +4420,7 @@ function logAction(a, die, events) {
     if (e.t === 'rail' && e.target >= 0) log(`&nbsp;&nbsp;D${e.sides}: <b>${e.roll}</b> vs distance ${e.dist} → ${e.hit ? '<b style="color:var(--ok)">HIT</b>' : 'miss'}`);
     if (e.t === 'rail' && e.target < 0) log(`&nbsp;&nbsp;the shot hits ${e.end === 'planet' ? 'a planet' : 'nothing'}.`);
     if (e.t === 'destroy') log(`&nbsp;&nbsp;<span class="k">✖</span> ${shipTag(e.ship)} destroyed${e.cause === 'area_defence' ? ' by Area Defence' : e.cause === 'tractor' ? ' (pulled onto it)' : e.cause === 'poison' ? ' by the poison' : ''}`);
-    if (e.t === 'poison_tick' && e.left > 0) log(`&nbsp;&nbsp;<span style="color:#b6ff6a">☠</span> ${shipTag(e.ship)}: poison countdown ${e.left}`);
-    if (e.t === 'poisoned') log(`&nbsp;&nbsp;<span style="color:#b6ff6a">☠</span> ${shipTag(e.ship)} is poisoned - countdown 4 (round ends and own activations)`);
+    if (e.t === 'poisoned') log(`&nbsp;&nbsp;<span style="color:#b6ff6a">☠</span> ${shipTag(e.ship)} is poisoned - it dies after its next own activation`);
     if (e.t === 'spawn') log(`&nbsp;&nbsp;${shipTag(e.ship)} joins the battle`);
   }
   void pl;
@@ -4421,7 +4450,7 @@ function statsRound() {
 const CAUSE_NAMES = { ram: 'Movement', jump: 'Phase Jump', target_fire: 'Target Fire', railgun: 'Heavy Railgun', area_defence: 'Area Defence', tractor: 'Tractor Beam', poison: 'Poison' };
 const USE_KIND = { spawn: 'assembly', pull: 'tractor_beam', poison: 'poison', drift: 'drift', em: 'energy_modulation' };
 const feat = (P, k) => { P.feats = P.feats || {}; P.feats[k] = (P.feats[k] || 0) + 1; };
-// kill bookkeeping shared by actions and the poison countdown at the end of a round
+// kill bookkeeping shared by actions and the poison
 function statsKill(victimId, killerId, cause) {
   const S = G.stats, st = G.st; const victim = st.ships[victimId];
   const ko = killerId != null && st.ships[killerId] ? st.ships[killerId].owner : 1 - victim.owner;
@@ -4934,10 +4963,10 @@ async function playEvents(events) {
     } else if (e.t === 'poisoned') {
       AUDIO.play('poison');
       addFx({ type: 'ring', x: d.x, y: d.y, color: '#8fe33a', dur: 900 });
-      addFx({ type: 'text', x: d.x, y: d.y - R * 1.3, text: '☠ Poisoned!', sub: 'countdown 4 - round ends & activations', color: '#b6ff6a', dur: 1700 });
+      addFx({ type: 'text', x: d.x, y: d.y - R * 1.3, text: '☠ Poisoned!', sub: 'dies after its next own activation', color: '#b6ff6a', dur: 1700 });
       await sleep(700 / GS.anim);
     } else if (e.t === 'poison_tick') {
-      addFx({ type: 'text', x: d.x, y: d.y - R * 1.2, text: e.left > 0 ? `☠ ${e.left}` : '☠ 0', sub: '', color: '#b6ff6a', dur: 1100 });
+      addFx({ type: 'text', x: d.x, y: d.y - R * 1.2, text: '☠', sub: '', color: '#b6ff6a', dur: 1100 });
       await sleep(260 / GS.anim);
     } else if (e.t === 'drift') {
       AUDIO.play('drift');
@@ -5283,22 +5312,22 @@ function frame(now) {
   }
 }
 const PLANET_COLORS = { 1: '#eef4ff', 2: '#4f8dff', 3: '#3ee07a' };
-// poison countdown, poison token and drift markers (upright, top right of the token)
+// poisoned marker, poison token and drift markers (upright, bottom right of the token)
 function drawStatusBadges(sh, d, r, now) {
   if ((d.alpha != null && d.alpha < 0.4) || !sh.alive) return;
   upright(d.x, d.y, () => {
-    const bx = r * 0.66, by = -r * 0.62;
+    const bx = r * 0.58, by = r * 0.5;          // bottom right: top corners show which dice were used
     if (sh.pz) {
       const col = G.players[sh.pzBy != null ? sh.pzBy : 1 - sh.owner].color; const k = 0.5 + 0.5 * Math.sin(now / 180);
       ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = r * (0.3 + 0.4 * k);
       ctx.fillStyle = '#16121c'; ctx.strokeStyle = col; ctx.lineWidth = r * 0.07;
-      ctx.beginPath(); ctx.arc(bx, by, r * 0.36, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = `900 ${r * 0.46}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(sh.pz), bx, by + r * 0.02); ctx.restore();
+      ctx.beginPath(); ctx.arc(bx, by, r * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = `900 ${r * 0.38}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('☠', bx, by + r * 0.02); ctx.restore();
     } else if (sh.tok) {
       ctx.save(); ctx.fillStyle = hexA(G.players[sh.owner].color, 0.9); ctx.strokeStyle = '#0b0e1a'; ctx.lineWidth = r * 0.04;
-      ctx.beginPath(); ctx.arc(bx, by, r * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = contrast(G.players[sh.owner].color); ctx.font = `900 ${r * 0.34}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☣', bx, by + r * 0.01); ctx.restore();
+      ctx.beginPath(); ctx.arc(bx, by, r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = contrast(G.players[sh.owner].color); ctx.font = `900 ${r * 0.3}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☣', bx, by + r * 0.01); ctx.restore();
     }
     if (G.st && sh.drift) {
       ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(now / 120); ctx.strokeStyle = '#7fe7ff'; ctx.lineWidth = r * 0.06; ctx.setLineDash([r * 0.18, r * 0.12]); ctx.lineDashOffset = -now / 25;
@@ -5461,7 +5490,7 @@ function hoverAt(clientX, clientY, showTip) {
   if (occ >= 0) {
     const s = G.st.ships[occ]; const T = G.rules.types[s.type];
     const used = ['player', 'blue', 'green'].filter(k => s.exh & HX.COLOR_BIT[k]);
-    tt.innerHTML = `${shipTag(occ)} · ${esc(T.name)}<br><span style="color:var(--muted)">${esc(specialName(s.type, s.owner))}${T.areaDefence ? ' · Area Defence' : ''}${s.tok ? ' · ☣ poison token' : ''}${s.pz ? ' · ☠ poisoned (' + s.pz + ')' : ''}${used.length ? '<br>Used: ' + used.join(', ') + ' die' : ''}</span>`;
+    tt.innerHTML = `${shipTag(occ)} · ${esc(T.name)}<br><span style="color:var(--muted)">${esc(specialName(s.type, s.owner))}${T.areaDefence ? ' · Area Defence' : ''}${s.tok ? ' · ☣ poison token' : ''}${s.pz ? ' · ☠ poisoned - dies after its next activation' : ''}${used.length ? '<br>Used: ' + used.join(', ') + ' die' : ''}</span>`;
     tt.style.left = (clientX + 16) + 'px'; tt.style.top = (clientY + 12) + 'px'; tt.classList.remove('hidden');
   } else {
     const t = c >= 0 ? B.types[c] : -1;
@@ -5603,7 +5632,7 @@ $('gMenu').onclick = askMenu;
 // The server is the referee: it rolls every die and checks every action. The browser sends its action,
 // waits for the server's answer and then plays it like any other action (same engine, same random numbers).
 // Modes: lobby with a code for a friend (chess clock optional), ranked against a random opponent (clock + Elo).
-const ONLINE_PROTOCOL = 1;
+const ONLINE_PROTOCOL = 2; // 2: poison without countdown (2026-12-08)
 const EMOTES = [
   { id: 'hi', e: '👋', t: 'Hello!' }, { id: 'nice', e: '👍', t: 'Nice move!' }, { id: 'wow', e: '😮', t: 'Wow!' },
   { id: 'oops', e: '😅', t: 'Oops!' }, { id: 'gg', e: '🤝', t: 'Good game!' }, { id: 'thanks', e: '🙏', t: 'Thanks!' },
@@ -6154,7 +6183,7 @@ async function showLeaderboard(kind) {
   const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r;
   const line = x => `<tr class="${x.me ? 'me' : ''}"><td class="rk">${medal(x.rank)}</td><td class="nm">${esc(x.name)}${x.guest ? ' <span class="lb-g">guest</span>' : ''}${x.me ? ' <span class="lb-you">you</span>' : ''}</td><td class="tt">${esc(titleOf(x.value))}</td>
     <td class="vl">${fmt(x.value)}</td>${kind === 'elo' ? `<td class="gm">${x.wins}/${x.games}</td>` : ''}</tr>`;
-  const head = `<tr><th>#</th><th>Player</th><th>Rank</th><th class="vl">${kind === 'elo' ? 'Elo' : 'Points'}</th>${kind === 'elo' ? '<th class="gm" title="ranked wins / games">W/G</th>' : ''}</tr>`;
+  const head = `<tr><th>#</th><th>Player</th><th class="tt">Rank</th><th class="vl">${kind === 'elo' ? 'Elo' : 'Points'}</th>${kind === 'elo' ? '<th class="gm" title="ranked wins / games">W/G</th>' : ''}</tr>`;
   const note = kind === 'elo' ? 'Elo from ranked online games.' : 'Points of all players with an account (guests keep their points only in their browser).';
   const empty = kind === 'elo' ? 'No ranked games yet – be the first!' : 'No accounts with points yet.';
   if (!d.list.length) { box.innerHTML = `<div class="status">${empty}</div><div class="on-note">${note}</div>`; return; }
@@ -6350,6 +6379,41 @@ window.addEventListener('keydown', e => {
 });
 setInterval(() => { if (!G && !$('menu').classList.contains('hidden')) refreshMenuNet(); }, 20000);
 
+// ------------------------------------------------------------------ mobile bottom sheet: close by ✕, by tapping the
+// dimmed area above it, or by swiping it down (when its content is scrolled to the top)
+function closeSheet() {
+  const c = $('mConf'); c.style.transform = ''; c.style.transition = '';
+  document.body.classList.remove('msheet');
+}
+function initSheetGestures() {
+  const c = $('mConf'); let y0 = null, dy = 0, t0 = 0;
+  document.addEventListener('pointerdown', e => {   // tap on the dimmed area
+    if (!document.body.classList.contains('msheet') || !document.body.classList.contains('mobile')) return;
+    if (e.target.closest('#mConf, .startRow, #overlay, .tile, #mSummary')) return;
+    e.preventDefault(); e.stopPropagation(); closeSheet();
+  }, true);
+  c.addEventListener('touchstart', e => {
+    if (!document.body.classList.contains('msheet')) return;
+    const onTop = e.target.closest('.msheet-top');
+    if (c.scrollTop > 0 && !onTop) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+  }, { passive: true });
+  c.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy <= 0) { c.style.transform = ''; return; }
+    if (e.cancelable) e.preventDefault();                 // drag the sheet instead of scrolling the page
+    c.style.transition = 'none'; c.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const end = () => {
+    if (y0 === null) return; y0 = null;
+    const fast = dy > 40 && Date.now() - t0 < 250;
+    c.style.transition = ''; c.style.transform = '';
+    if (dy > 90 || fast) closeSheet();
+  };
+  c.addEventListener('touchend', end); c.addEventListener('touchcancel', end);
+}
+
 // =================================================================== BOOT
 async function boot() {
   readEmbedded();
@@ -6384,7 +6448,7 @@ async function boot() {
   }, 1000);
   if (NET.bootMsg) popup(NET.bootMsg, '', 2600);
   onlineAutoJoin();
-  window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, selectDie, cellXY, toMenu, MENU, announceLandings, tutStart, sunTap, physXY, showOnline, NET, playEvents, waypoints, AUDIO };
+  window.__hx = { get G() { return G; }, HX, CFG, startGame, step, execute, refresh, clickCell: onCellClick, currentTargets, getChoices, view: () => VIEW, selectDie, cellXY, toMenu, MENU, announceLandings, tutStart, sunTap, physXY, showOnline, NET, playEvents, waypoints, AUDIO };
 }
 boot();
 // PWA: offline cache (only when served over http(s) with a sw.js next to the page)
