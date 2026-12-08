@@ -804,6 +804,17 @@ body.mobile .bdie .bic-w, body.mobile .bdie svg.bic { width: 7px !important; hei
 body.mobile .bdie .bic-w { margin-top: 2px; }
 .ov-legend .bdie { vertical-align: middle; flex-direction: row; gap: 3px; } .ov-legend .bdie .bic-w { margin: 0; }
 .planet-toast .pt-die .bdie > svg { filter: drop-shadow(0 0 6px var(--gc)) drop-shadow(0 0 14px var(--gc)); }
+
+/* tutorial chapter chooser */
+.tut-chs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 4px 0 14px; text-align: left; }
+.tut-ch { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--text); font: inherit; cursor: pointer; }
+.tut-ch:hover { border-color: rgba(122,167,255,.55); background: rgba(122,167,255,.08); }
+.tut-ch b { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(122,167,255,.18); font-size: 13px; flex: none; }
+.tut-ch span { flex: 1; font-size: 14px; text-align: left; }
+.tut-ch i { font-style: normal; color: #49e08a; font-weight: 800; }
+.tut-ch.done b { background: rgba(73,224,138,.2); color: #49e08a; }
+body.mobile .tut-chs { grid-template-columns: 1fr; }
+#overlay[data-kind=nmhint] .modal, #overlay[data-kind=tutpick] .modal, #overlay[data-kind=tutdone] .modal { max-width: 600px; }
 </style>
 </head>
 <body>
@@ -2113,7 +2124,7 @@ function blank() {
     stats: {
       games: 0, wins: 0, draws: 0, losses: 0, kills: 0, lost: 0, killsBy: {}, beaten: {}, winsDiff: {}, winsRace: {},
       fastestWin: null, minLostWin: null, fewestSurvivorsWin: null, fastestLoss: null, eclipses: 0, peaceDraws: 0, lostBy: {}, railMisses: 0, maxSkipped: 0, hostTrio: 0, cheatsUsed: 0, uses: {}, feats: {}, longestWin: 0, comebacks: 0, bestGame: 0, wormholes: 0, triples: 0, planetTrio: 0, fightersBuilt: 0, railCommander: 0,
-      streak: 0, bestStreak: 0, tutorial: false,
+      streak: 0, bestStreak: 0, tutorial: false, tutCh: {},
     },
     unlocked: {},          // 'type:key' -> timestamp
     history: [],           // last games (newest last)
@@ -2374,6 +2385,13 @@ async function recordTutorial() {
   return { counted: !P.unlockAll, points: pts, parts: pts ? [{ label: 'Tutorial completed', pts }] : [], total: P.points, unlocks: fresh,
     promotion: pts && titleAfter && titleAfter.cur && titleBefore && titleBefore.cur && titleAfter.cur.min > titleBefore.cur.min ? titleAfter.cur : null };
 }
+// one tutorial chapter finished; returns true when every chapter is done now (-> recordTutorial for the Graduate medal)
+async function recordTutorialChapter(n, total) {
+  if (!P.stats.tutCh || typeof P.stats.tutCh !== 'object') P.stats.tutCh = {};
+  P.stats.tutCh['c' + n] = true; await save();
+  for (let i = 1; i <= total; i++) if (!P.stats.tutCh['c' + i]) return false;
+  return true;
+}
 // the cheat menu was used (outside the tutorial) - only for the "Caught Red-Handed" medal
 // a medal event outside a counted game (secret medals: replay watched, sun taps ...)
 async function recordEvent(name) {
@@ -2434,7 +2452,7 @@ function merge(a, b) {
 }
 
 root.HXP = { VERSION, LocalStore, MemoryStore, setDefs, load, save, get, isUnlocked, earned, check, progress, validate, titleFor, icons,
-  scoreGame, recordGame, recordTutorial, recordCheat, recordEvent, setUnlockAll, update, setPref, exportText, importText, reset, replace, merge, recordOnline, migrate, slug, rowFor, defs: () => DEF };
+  scoreGame, recordGame, recordTutorial, recordTutorialChapter, recordCheat, recordEvent, setUnlockAll, update, setPref, exportText, importText, reset, replace, merge, recordOnline, migrate, slug, rowFor, defs: () => DEF };
 if (typeof module !== 'undefined') module.exports = root.HXP;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -2445,17 +2463,19 @@ if (typeof module !== 'undefined') module.exports = root.HXP;
 // Dice tokens: Y = you (bottom), B = bot (top); suffix b = blue, g = green; then the value. e.g. 'Y3', 'Yb3', 'B5'.
 // Steps:
 //   { say, title?, mark?: [[q,r]], glow?: selector }      coach box with "Next"
-//   { you: 'F1', kind?: 'move'|'tf'|'jump'|'rail'|'spawn'|'em', to?: [q,r], em?: [['F2',q,r],...], roll?, hint }
+//   { you: 'F1', kind?: 'move'|'tf'|'jump'|'rail'|'spawn'|'em'|'drift'|'swap'|'poison'|'pull', to?: [q,r], em?: [['F2',q,r],...], roll?, hint }
+//   (pull: 'to' is the cell of the ship to pull; drift/poison: the cell of the own target ship; swap: the partner's cell)
+// Scene options: race: [you, bot] (ship look), cspec: [kind|null, kind|null] (Commander special, null = Assembly)
 //   { bot: 'F1', kind?, to: [q,r] }                         scripted opponent activation
 const SCENES = [
   {
-    chapter: '1 / 5', name: 'Dice & movement', init: 0,
+    chapter: '1 / 6', name: 'Dice & movement', init: 0,
     you: [['C', 0, 13], ['F', -2, 9], ['J', 2, 11]],
     bot: [['C', 0, -13], ['F', 2, -9], ['J', -2, -11]],
     rounds: [['Y2', 'B3', 'Y5']],
     steps: [
       { title: 'Welcome to heXpansion', say: 'Two fleets fight for the solar system. You command the ships at the <b>bottom</b>, the Training Bot the ships at the top.<br><br><b>Goal:</b> destroy the enemy <b>Commander (C)</b>.', mark: [[0, 13], [0, -13]] },
-      { title: 'Dice decide everything', say: 'Every round both players roll their dice. The dice are played <b>from the lowest to the highest value</b> – the glowing die is the one being played now.<br><br>The value decides <b>which ships</b> may act and <b>how far</b> they fly.', glow: '#diceTrack' },
+      { title: 'Dice decide everything', say: 'Every round both players roll their dice. The dice are played <b>from the lowest to the highest value</b> – the glowing die is the one being played now.<br><br>The value decides <b>which ships</b> may act and <b>how far</b> they fly.<br><br><small>Same value on both sides? Player dice go before bonus dice, then the player with the <b>initiative</b> (it changes every round) plays first.</small>', glow: '#diceTrack' },
       { you: 'F1', to: [-2, 3], hint: 'Your die shows <b>2</b>. Select your <b>Fighter (F)</b> and fly to the marked field.<br><small>A Fighter flies exactly 3 fields with a 1–4 and 5 fields with a 5–6.</small>' },
       { title: 'Straight and full range', say: 'Ships always fly in a <b>straight line</b> and always the <b>full distance</b>. They fly over other ships and planets – only the <b>sun</b> and the <b>edge of the board</b> block.<br><br>Moves are mandatory: if a die has no legal move at all, it is skipped.' },
       { bot: 'F1', to: [2, -3] },
@@ -2464,7 +2484,7 @@ const SCENES = [
     ],
   },
   {
-    chapter: '2 / 5', name: 'Capturing & Area Defence', init: 1,
+    chapter: '2 / 6', name: 'Capturing & Area Defence', init: 1,
     you: [['C', 0, 13], ['F', -6, 3], ['D', 3, 4]],
     bot: [['C', 0, -13], ['F', 3, -4], ['F', 7, -2], ['J', -2, -11]],
     rounds: [['B2', 'Y5']],
@@ -2478,17 +2498,17 @@ const SCENES = [
     ],
   },
   {
-    chapter: '3 / 5', name: 'Planets & double activation', init: 0,
+    chapter: '3 / 6', name: 'Planets & double activation', init: 0,
     you: [['C', 0, 13], ['F', -2, 13], ['J', -5, 4], ['F', 5, 6]],
     bot: [['C', 0, -13], ['F', -5, -4], ['J', 2, -11]],
     rounds: [['Y1', 'Y2', 'Y3', 'B4'], ['Y2', 'Yb3', 'Yg4', 'Y5', 'Y6', 'Y6', 'B5', 'B6', 'B6']],
     steps: [
-      { title: 'Planets', say: 'There are three kinds of planets. Whoever holds a planet <b>at the start of a round</b> gets an <b>extra die</b>:<br>⚪ white planet: +1 die in your colour<br>🔵 blue planet: +1 blue die – <b>movement only</b><br>🟢 green planet: +1 green die – <b>special abilities only</b>', mark: [[-2, 7], [-5, 0], [5, 0]] },
+      { title: 'Planets', say: 'There are three kinds of planets. Whoever holds a planet <b>at the start of a round</b> gets an <b>extra die</b>:<br>⚪ white planet: +1 die in your colour<br>🔵 blue planet: +1 bonus die with a blue glow and <b>»</b> – <b>movement only</b><br>🟢 green planet: +1 bonus die with a green glow and <b>✦</b> – <b>special abilities only</b>', mark: [[-2, 7], [-5, 0], [5, 0]] },
       { you: 'F1', to: [-2, 7], hint: 'Land your Fighter on the <b>white planet</b>.' },
       { you: 'J1', to: [-5, 0], hint: 'Now land your Jumper on the <b>blue planet</b>.' },
       { you: 'F2', to: [5, 0], hint: 'And your second Fighter on the <b>green planet</b>.' },
       { bot: 'F1', to: [-2, -1] },
-      { title: 'New round, more dice', say: 'You hold three planets, so this round you have <b>4 dice in your colour</b>, <b>1 blue</b> and <b>1 green</b> die. Bonus dice are played right after the player dice of the same value.', glow: '#diceTrack' },
+      { title: 'New round, more dice', say: 'You hold three planets, so this round you have <b>4 dice in your colour</b> plus two <b>bonus dice</b>: one glowing blue with <b>»</b> (movement only) and one glowing green with <b>✦</b> (special only). Bonus dice are played right after the player dice of the same value.', glow: '#diceTrack' },
       { title: 'Double activation', say: 'A ship can be activated <b>once per die colour</b> each round. So the same ship can act with a die in your colour <b>and</b> again with a blue <b>and</b> a green die!<br><br>The small dice on a ship token show which colours it has already used.' },
       { you: 'F1', to: [1, 4], hint: 'Move the Fighter from the white planet with your <b>2</b>.' },
       { you: 'F1', to: [-2, 1], hint: 'Blue <b>3</b>: move the <b>same Fighter</b> again – blue dice only allow movement.' },
@@ -2497,7 +2517,7 @@ const SCENES = [
     ],
   },
   {
-    chapter: '4 / 5', name: 'Special abilities', init: 0,
+    chapter: '4 / 6', name: 'Special abilities', init: 0,
     you: [['C', 2, 7], ['F', -4, 3], ['F', 3, 8], ['I', 3, 10], ['J', 2, 11], ['D', 5, 4]],
     bot: [['C', 0, -13], ['F', -4, 1], ['F', 2, 1], ['J', -5, 4], ['J', -2, -11]],
     rounds: [['Y1', 'Y3', 'Y4', 'Y5', 'Y6']],
@@ -2512,7 +2532,7 @@ const SCENES = [
     ],
   },
   {
-    chapter: '5 / 5', name: 'Victory', init: 0,
+    chapter: '5 / 6', name: 'Victory', init: 0,
     you: [['C', 0, 13], ['I', -6, -1], ['F', 4, 7]],
     bot: [['C', 0, -7], ['F', 3, -8], ['J', -3, -10]],
     rounds: [['B2', 'Y6']],
@@ -2521,6 +2541,46 @@ const SCENES = [
       { bot: 'F1', to: [3, -2] },
       { you: 'I1', to: [0, -7], hint: 'Fly your Interceptor 6 fields onto the enemy <b>Commander</b>!<br><small>Landing on a Commander destroys it before its Area Defence can react.</small>' },
       { title: 'Victory!', say: 'The enemy Commander is destroyed – <b>you won</b>.<br><br>A game also ends in a <b>draw</b> if only the two Commanders are left, or after a number of rounds without any capture.' },
+    ],
+  },
+  // ---------------- chapter 6: the four factions differ only in the Commander's special ability
+  {
+    chapter: '6 / 6', name: 'Factions: Crystal', init: 0, race: ['crystal', 'military'], cspec: ['drift', null],
+    you: [['C', 0, 9], ['F', -4, 7], ['J', 4, 3]],
+    bot: [['C', 0, -13], ['F', 4, -1], ['J', -2, -11]],
+    rounds: [['Y2', 'Yg4', 'Y5']],
+    steps: [
+      { title: 'Four factions', say: 'All factions have the same five ship types. They differ in one thing: the <b>special ability of the Commander</b>.<br><b>Science</b> builds Fighters (Assembly, you know it already), <b>Crystal</b> drifts, <b>Organic</b> poisons and <b>Military</b> pulls ships with a Tractor Beam.<br><br>You pick your faction in the main menu. Let\'s try the other three.' },
+      { you: 'C1', kind: 'drift', to: [-4, 7], hint: '<b>Crystal – Drift</b> (any value): an own ship within <b>2× the die value</b> starts drifting. Select your Commander, choose <b>Special</b> and make the Fighter drift.' },
+      { you: 'C1', kind: 'drift', to: [4, 3], hint: 'Green <b>4</b>: the Commander can act again with a bonus die. Make the <b>Jumper</b> drift too (range 2 × 4 = 8).' },
+      { title: 'Swapping places', say: 'Two drifting ships are linked: either of them can use its <b>movement</b> to <b>swap places</b> with the other one – across the whole board. After a swap both stop drifting.' },
+      { you: 'F1', kind: 'swap', to: [4, 3], hint: 'Use your <b>5</b>: select the drifting Fighter and swap it with the Jumper (purple field).' },
+      { title: 'Crystal', say: 'The Fighter is now in the front line, the Jumper safe at home. Tip: let the Commander itself drift – then it always has an escape route.' },
+    ],
+  },
+  {
+    chapter: '6 / 6', name: 'Factions: Organic', init: 0, race: ['organic', 'military'], cspec: ['poison', null],
+    you: [['C', 0, 9], ['F', 2, 1], ['J', -3, 10]],
+    bot: [['C', 0, -13], ['F', 2, -5], ['J', -2, -11]],
+    rounds: [['Y3', 'B4'], ['B2']],
+    steps: [
+      { title: 'Organic – Poison', say: '<b>Poison</b> (any value): give an own ship within <b>3× the die value</b> a permanent <b>poison token ☣</b>. Your Organic Commander starts with one.<br><br>Whoever destroys a ship with a token by landing on it gets <b>poisoned</b>.' },
+      { you: 'C1', kind: 'poison', to: [2, 1], hint: 'Select your Commander, choose <b>Special</b> and give the Fighter in front a poison token.' },
+      { bot: 'F1', to: [2, 1] },
+      { title: 'Poisoned!', say: 'The Training Bot took the bait: its Fighter destroyed yours and is now <b>poisoned ☠</b>.<br><br>A poisoned ship is destroyed right <b>after its next own activation</b> – the next time a die is used on exactly this ship. Being moved by another ship does not count.' },
+      { bot: 'F1', to: [2, -5] },
+      { title: 'Organic', say: 'The poisoned Fighter flew back – and was destroyed. Poisoned ships can still act once, so think about who is worth the sacrifice.' },
+    ],
+  },
+  {
+    chapter: '6 / 6', name: 'Factions: Military', init: 0, race: ['military', 'science'], cspec: ['tractor_beam', null],
+    you: [['C', 0, 9], ['F', -4, 7], ['J', 3, 10]],
+    bot: [['C', 0, -13], ['F', 0, 3], ['J', -2, -11]],
+    rounds: [['Y2']],
+    steps: [
+      { title: 'Military – Tractor Beam', say: '<b>Tractor Beam</b> (any value): pull any ship on a <b>straight line</b> in sight of the Commander up to <b>die value</b> fields towards it. Planets and the sun block the beam.<br><br>Pull an enemy next to your Commander – and its <b>Area Defence</b> does the rest.', mark: [[0, 3]] },
+      { you: 'C1', kind: 'pull', to: [0, 3], hint: 'Select your Commander, choose <b>Special</b> and pull the enemy Fighter 2 fields towards you.' },
+      { title: 'All factions seen', say: 'Pulled next to your Commander and destroyed by Area Defence. Pulling an enemy onto one of your ships destroys it, too.<br><br>Every faction plays differently – try them all against the computer.' },
     ],
   },
 ];
@@ -2539,7 +2599,9 @@ function build(HX, scene) {
       ships.push(s); occ[cell] = s.id;
     });
   });
-  return { ships, occ, round: 0, initiative: 1 - (scene.init || 0), queue: [], winner: null, log: [] };
+  const cspec = scene.cspec ? scene.cspec.map(k => k ? { kind: k, vals: [1, 2, 3, 4, 5, 6] } : null) : null;
+  if (cspec) ships.forEach(s => { if (s.type === 'C' && cspec[s.owner] && cspec[s.owner].kind === 'poison') s.tok = 1; });
+  return { ships, occ, round: 0, initiative: 1 - (scene.init || 0), queue: [], winner: null, log: [], cspec };
 }
 // Starts the next scripted round: fixed dice, sorted like the real game.
 function roll(HX, st, tokens) {
@@ -2564,6 +2626,7 @@ function matches(HX, st, step, a) {
   if (kind === 'em') return true;
   const to = cellOf(HX, step.to[0], step.to[1]);
   if (kind === 'rail') return a.path.includes(to);
+  if (kind === 'pull') return st.ships[a.target].cell === to;
   return a.to === to;
 }
 // Expected Energy Modulation subs as engine data [{ship, dir}], or null if impossible.
@@ -2577,7 +2640,9 @@ function emSubs(HX, st, rules, step) {
   }
   return subs;
 }
-root.HX_TUT = { SCENES, build, roll, matches, emSubs, shipId, cellOf };
+// chapters: [{ n, name, scenes: [indices] }]
+function chapters() { const out = []; SCENES.forEach((sc, i) => { const n = parseInt(sc.chapter, 10); let c = out.find(x => x.n === n); if (!c) { c = { n, name: sc.name.replace(/:.*$/, ''), scenes: [] }; out.push(c); } c.scenes.push(i); }); return out; }
+root.HX_TUT = { SCENES, chapters, build, roll, matches, emSubs, shipId, cellOf };
 if (typeof module !== 'undefined') module.exports = root.HX_TUT;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -2729,11 +2794,21 @@ function shipKey(type, owner, race) {
   return { key: `race_${raceInfo(race || raceOf(owner)).key}_${type}`, own: false };
 }
 // -> {url, view:'top'|'side', own:boolean(has own per-player image)} or null
+// SVGs with only a viewBox have no intrinsic size; browsers then guess (e.g. 300x150) and some draw them squeezed
+// on the canvas. Give the root element width/height taken from the viewBox, so every browser keeps the shape.
+function svgWithSize(txt) {
+  return txt.replace(/<svg\b[^>]*>/, tag => {
+    if (/\swidth\s*=/.test(tag) && /\sheight\s*=/.test(tag)) return tag;
+    const vb = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(tag);
+    if (!vb) return tag;
+    return tag.replace(/\s(width|height)\s*=\s*["'][^"']*["']/g, '').replace(/^<svg/, `<svg width="${vb[1]}" height="${vb[2]}"`);
+  });
+}
 function shipSrc(type, owner, color, race) {
   const { key, own } = shipKey(type, owner, race);
   if (SVGTEXT[key]) {
     const ck = key + color;
-    if (!tintCache.has(ck)) tintCache.set(ck, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGTEXT[key].replace(/PLAYERCOLOR/g, color)));
+    if (!tintCache.has(ck)) tintCache.set(ck, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgWithSize(SVGTEXT[key].replace(/PLAYERCOLOR/g, color))));
     return { url: tintCache.get(ck), view: 'top', own };
   }
   if (IMG[key]) return { url: IMG[key].src, view: String(S('ship_png_view', 'top')).toLowerCase().startsWith('s') ? 'side' : 'top', own };
@@ -3314,19 +3389,19 @@ function startGame(force, tut) {
     if (cn[1] === 'Random' || cn[1] === cn[0]) cn[1] = (pal.find(p => p.name !== cn[0]) || pal[0]).name;
   }
   const players = tut ? [
-    { name: 'You', color: col(cn[0]), colorName: cn[0], human: true, race: raceInfo(MENU.races[0]).key },
-    { name: 'Training Bot', color: col(cn[1]), colorName: cn[1], human: false, race: raceInfo(MENU.races[1]).key },
+    { name: 'You', color: col(cn[0]), colorName: cn[0], human: true, race: tutRace(TUT_RUN.si, 0) },
+    { name: 'Training Bot', color: col(cn[1]), colorName: cn[1], human: false, race: tutRace(TUT_RUN.si, 1) },
   ] : [0, 1].map(i => {
     const ai = !!opps[i];
     return { name: ai ? opps[i].name : pvc ? (HXP.get().name || 'You') : (MENU.names[i] || 'Player ' + (i + 1)), color: col(cn[i]), colorName: cn[i], human: !ai,
       race: ai ? oppRace(opps[i]) : raceInfo(MENU.races[i]).key };
   });
   if (cvc && players[0].name === players[1].name) { players[0].name += ' (1)'; players[1].name += ' (2)'; }
-  const ini = tut ? HX_TUT.SCENES[0].init : MENU.ini === 'random' ? (Math.random() < 0.5 ? 0 : 1) : +MENU.ini;
+  const ini = tut ? HX_TUT.SCENES[TUT_RUN.si].init : MENU.ini === 'random' ? (Math.random() < 0.5 ? 0 : 1) : +MENU.ini;
   G = {
     rules, players, mode, pvc, cvc, opps, oppIdxs, oppIdx: oppIdxs[1], opp: opps[1], aiP: opps.map(o => o ? HX.aiParams(o) : null),
-    st: tut ? HX_TUT.build(HX, HX_TUT.SCENES[0]) : HX.newGame(rules, { firstInitiative: ini, cspec: players.map(p => cspecFor(p.race)), extraDice: opps.map(o => (o && +o.extra_dice) || 0) }),
-    tut: tut ? { si: 0, pi: 0, ri: 0, cur: null } : null, randomOpp,
+    st: tut ? HX_TUT.build(HX, HX_TUT.SCENES[TUT_RUN.si]) : HX.newGame(rules, { firstInitiative: ini, cspec: players.map(p => cspecFor(p.race)), extraDice: opps.map(o => (o && +o.extra_dice) || 0) }),
+    tut: tut ? { si: TUT_RUN.si, pi: 0, ri: 0, cur: null, only: TUT_RUN.only } : null, randomOpp,
     rotate: mode === 'pvp' && MENU.rotate, view: { rot: 0, target: 0, zoom: 1, px: 0, py: 0 },
     sel: null, busy: false, disp: [], fx: [], hoverCell: -1, mouse: null, lastQuote: [0, 0], over: false, quoteTimer: [null, null],
     shownStart: false, token: Math.random(), lastTurnOwner: -1, stats: newStats(), lastKillRound: 0,
@@ -3343,11 +3418,21 @@ function startGame(force, tut) {
   renderOpp();
   resize();
   AUDIO.startMusic();
-  if (tut) log(`<b>Tutorial</b> · Chapter ${HX_TUT.SCENES[0].chapter}: ${esc(HX_TUT.SCENES[0].name)}`, 'r');
+  if (tut) log(`<b>Tutorial</b> · Chapter ${HX_TUT.SCENES[TUT_RUN.si].chapter}: ${esc(HX_TUT.SCENES[TUT_RUN.si].name)}`, 'r');
   else log(`Game started. <b style="color:${players[ini].color}">${esc(players[ini].name)}</b> has the initiative in round 1.`);
   if (!tut) opps.forEach((o, k) => { if (o && +o.extra_dice) log(`<span class="nm-log">✦ ${esc(players[k].name)} comes from the Nightmare: an extra die every round.</span>`); });
   pushFrame('start');
   [0, 1].forEach((o, k) => { if (opps[o]) { const q = pickQuote(opps[o], 'quote_start'); if (q) setTimeout(() => say(q, null, 3200, o), 600 + k * 1400); } });
+  // first game against a Nightmare opponent: explain the extra die once
+  const nmIdx = !tut && pvc ? opps.findIndex(o => o && +o.extra_dice) : -1;
+  if (nmIdx >= 0 && !store.get('nmHint', false)) {
+    store.set('nmHint', true);
+    const g = G;
+    const o = overlay(`<h2>✦ Nightmare</h2><div><b>${esc(players[nmIdx].name)}</b> comes from the Nightmare: it rolls <b>${+opps[nmIdx].extra_dice === 1 ? 'one extra die' : opps[nmIdx].extra_dice + ' extra dice'}</b> every round.<br><br>The Nightmare die is <b>dark purple</b> and works like a normal player die (movement or special). So Nightmare opponents act more often than you – plan for one activation more than usual.</div>
+      <div class="btns"><button class="btn" id="nmOk" data-primary>Bring it on ⏎</button></div>`, () => { if (G === g) step(); }, 'nmhint');
+    $('nmOk').onclick = () => o.close();
+    return;
+  }
   step();
 }
 const SIM_SPEEDS = [{ name: 'Slow', delay: 1600, anim: 0.7 }, { name: 'Normal', delay: 700, anim: 1 }, { name: 'Fast', delay: 180, anim: 2.2 }, { name: 'Turbo', delay: 0, anim: 6 }];
@@ -4083,7 +4168,23 @@ function showRewards(rep, title, done) {
 
 // =================================================================== TUTORIAL
 // A scripted game (src/tutorial.js): fixed ships, fixed dice, only the scripted click is possible.
-function tutStart() { AUDIO.unlock(); startGame(null, true); }
+// tutorial run: which scene to start with, and whether only that chapter is played
+let TUT_RUN = { si: 0, only: null };
+const tutRace = (si, o) => { const sc = HX_TUT.SCENES[si]; return raceInfo((sc.race && sc.race[o]) || (o ? 'military' : 'science')).key; };
+const tutChapterOf = si => parseInt(HX_TUT.SCENES[si].chapter, 10);
+function tutBegin(si, only) { TUT_RUN = { si, only }; AUDIO.unlock(); startGame(null, true); }
+// chooser: whole tutorial or a single chapter (finished chapters get a tick)
+function tutStart() {
+  AUDIO.unlock();
+  const done = (HXP.get().stats.tutCh) || {};
+  const chs = HX_TUT.chapters();
+  const o = overlay(`<h2>Tutorial 🎓</h2><div class="status" style="margin:-4px 0 12px">Play everything (about 12 minutes) or pick a single chapter.</div>
+    <div class="tut-chs">${chs.map(c => `<button class="tut-ch${done['c' + c.n] ? ' done' : ''}" data-ch="${c.n}"><b>${c.n}</b><span>${esc(c.name)}</span><i>${done['c' + c.n] ? '✓' : ''}</i></button>`).join('')}</div>
+    <div class="btns"><button class="btn" id="tutAll" data-primary>▶ Start from the beginning ⏎</button><button class="btn" id="tutCancel">Cancel</button></div>`, null, 'tutpick');
+  $('tutAll').onclick = () => { o.close(); tutBegin(0, null); };
+  $('tutCancel').onclick = () => o.close();
+  $('overlay').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { o.close(); const c = chs.find(x => x.n === +b.dataset.ch); tutBegin(c.scenes[0], c.n); });
+}
 function tutScene() { return HX_TUT.SCENES[G.tut.si]; }
 function tutStep() { return tutScene().steps[G.tut.pi]; }
 function tutCell(qr) { return HX_TUT.cellOf(HX, qr[0], qr[1]); }
@@ -4126,7 +4227,8 @@ function tutHead() { const sc = tutScene(); return `<div class="tb-ch">Tutorial 
 function tutSay(step) {
   return new Promise(res => {
     const el = tutBox(); el.className = 'say';
-    const last = G.tut.si === HX_TUT.SCENES.length - 1 && G.tut.pi === tutScene().steps.length - 1;
+    const lastScene = G.tut.si === HX_TUT.SCENES.length - 1 || (G.tut.only && tutChapterOf(G.tut.si + 1) !== G.tut.only);
+    const last = lastScene && G.tut.pi === tutScene().steps.length - 1;
     el.innerHTML = tutHead() + (step.title ? `<div class="tb-t">${esc(step.title)}</div>` : '') + `<div class="tb-x">${step.say}</div>
       <div class="tb-b"><button class="btn small" id="tutExit">Exit tutorial</button><button class="btn small go" id="tutNext">${last ? 'Finish' : 'Next'} <span class="k">⏎</span></button></div>`;
     G.tut.mark = (step.mark || []).map(tutCell);
@@ -4152,7 +4254,13 @@ async function tutPre() {
   const tok = G.token;
   for (;;) {
     if (G.tut.pi >= tutScene().steps.length) {
-      if (G.tut.si >= HX_TUT.SCENES.length - 1) { tutFinish(); return true; }
+      const ch = tutChapterOf(G.tut.si), end = G.tut.si >= HX_TUT.SCENES.length - 1;
+      const nextCh = end ? null : tutChapterOf(G.tut.si + 1);
+      if (end || nextCh !== ch) {
+        const all = await HXP.recordTutorialChapter(ch, HX_TUT.chapters().length);
+        if (!G || G.token !== tok) return true;
+        if (end || G.tut.only) { tutFinish(all, ch); return true; }
+      }
       tutLoadScene(G.tut.si + 1);
     }
     const step = tutStep();
@@ -4170,6 +4278,7 @@ function tutLoadScene(i) {
   const sc = HX_TUT.SCENES[i];
   G.tut.si = i; G.tut.pi = 0; G.tut.ri = 0; G.tut.cur = null;
   G.st = HX_TUT.build(HX, sc);
+  [0, 1].forEach(o => { G.players[o].race = tutRace(i, o); });
   G.disp = G.st.ships.map(() => ({ x: 0, y: 0, alpha: 1, scale: 1, ghost: null }));
   G.fx = []; G.sel = null; G.aiPreview = null; G.lastKillRound = 0; G.lastTurnOwner = -1; G.focus = -1;
   syncDisplay(); resetZoom();
@@ -4231,18 +4340,26 @@ function tutMarks() {
   }
   return step.to ? [tutCell(step.to)] : [];
 }
-function tutFinish() {
+// all: every chapter is done now (first time -> Graduate medal + points); ch: the chapter just finished
+function tutFinish(all, ch) {
   if (!G) return;
   G.over = true; G.sel = null; tutHide(true); refresh();
   store.set('tutDone', true);
   const g = G;
-  HXP.recordTutorial().then(rep => showRewards(rep, 'Tutorial complete 🎓', () => { if (G === g) tutFinishOverlay(); }));
+  if (all && !HXP.get().stats.tutorial) HXP.recordTutorial().then(rep => showRewards(rep, 'Tutorial complete 🎓', () => { if (G === g) tutFinishOverlay(true, ch); }));
+  else tutFinishOverlay(!!all, ch);
 }
-function tutFinishOverlay() {
+function tutFinishOverlay(all, ch) {
   AUDIO.play('win');
-  const o = overlay(`<h2>Tutorial complete 🎓</h2><div>You know the dice, movement, capturing, planets, double activation and all five special abilities.<br><br>Ready for a real game? Start with an <b>Easy</b> opponent.</div>
-    <div class="btns"><button class="btn" id="tutMenu" data-primary>Main menu ⏎</button><button class="btn" id="tutAgain">Repeat tutorial</button></div>`, null, 'tutdone');
+  const chs = HX_TUT.chapters(); const done = (HXP.get().stats.tutCh) || {};
+  const open = chs.filter(c => !done['c' + c.n]);
+  const next = ch ? chs.find(c => c.n === ch + 1) : null;
+  const text = all ? 'You know the dice, movement, capturing, planets, double activation, all special abilities and the four factions.<br><br>Ready for a real game? Start with an <b>Easy</b> opponent.'
+    : `Chapter ${ch} done.${open.length ? ` Still open: ${open.map(c => `<b>${c.n}</b> ${esc(c.name)}`).join(', ')} – finish every chapter for the <b>Graduate</b> medal.` : ''}`;
+  const o = overlay(`<h2>${all ? 'Tutorial complete 🎓' : `Chapter ${ch} complete ✓`}</h2><div>${text}</div>
+    <div class="btns"><button class="btn" id="tutMenu" data-primary>Main menu ⏎</button>${next && !all ? `<button class="btn" id="tutNextCh">Next: ${esc(next.name)}</button>` : ''}<button class="btn" id="tutAgain">Tutorial chapters…</button></div>`, null, 'tutdone');
   $('tutMenu').onclick = () => { o.close(); toMenu(); };
+  if ($('tutNextCh')) $('tutNextCh').onclick = () => { o.close(); toMenu(); tutBegin(next.scenes[0], next.n); };
   $('tutAgain').onclick = () => { o.close(); toMenu(); tutStart(); };
 }
 
@@ -4251,7 +4368,7 @@ async function step() {
   if (!G || G.busy || G.over) return;
   if (G.tut && await tutPre()) return;
   const st = G.st; const tok = G.token;
-  if (st.winner !== null) return G.tut ? tutFinish() : gameOver();
+  if (st.winner !== null) return G.tut ? tutFinish(false, tutChapterOf(G.tut.si)) : gameOver();
   if (!st.queue.length || HX.roundOver(st)) {
     const X = +S('draw_no_capture_rounds', 20);
     if (!G.tut && X > 0 && st.round - G.lastKillRound >= X) { st.winner = 'draw'; st.drawReason = 'no_capture'; return gameOver(); }
