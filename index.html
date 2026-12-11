@@ -893,7 +893,7 @@ body.mobile .picon.lbic { width: 24px; height: 24px; } body.mobile .lb-who { gap
       <div class="set-card"><h3>Sound &amp; music</h3>
         <label class="srow toggle"><span>Sound effects</span><input type="checkbox" id="optSound" checked></label>
         <label class="srow toggle"><span>Music<small>background music in menu and game</small></span><input type="checkbox" id="optMusic" checked></label>
-        <div class="srow"><span>Menu music</span><div class="seg" id="menuMusicSeg"><button data-mm="battle" title="Space Battle">Battle</button><button data-mm="adventure" title="Sci-fi Adventure">Adventure</button><button data-mm="off">Off</button></div></div></div>
+        <div class="srow"><span>Menu music</span><div class="seg" id="menuMusicSeg"><button data-mm="battle" title="Space Battle">On</button><button data-mm="off">Off</button></div></div></div>
       <div class="set-card"><h3>Display</h3>
         <div class="srow"><span>Layout<small>Auto picks the phone or desktop layout</small></span><div class="seg" id="layoutSeg"><button data-layout="auto">Auto</button><button data-layout="desktop">Desktop</button><button data-layout="mobile">Mobile</button></div></div>
         <label class="srow toggle"><span>Battery saver<small>fewer animations and effects</small></span><input type="checkbox" id="optSaver"></label></div>
@@ -954,10 +954,11 @@ body.mobile .picon.lbic { width: 24px; height: 24px; } body.mobile .lb-who { gap
 <script type="text/plain" id="csv-settings">key;value;description
 start_dice;3;Player-coloured D6 each player gets every round
 pvc_clock_base_minutes;15;Battle Clock in vs Computer and Local duel: thinking time per player in minutes (runs out = lost)
-pvc_clock_move_seconds;30;Battle Clock in vs Computer and Local duel: seconds per move - then the die is lost
+pvc_clock_move_seconds;0;Battle Clock in vs Computer and Local duel: seconds per move - then the die is lost (0 = no limit per move)
 points_battle_clock_multiplier;1.2;vs Computer with Battle Clock: all points of the game are multiplied by this
 draw_no_capture_rounds;20;Draw if no ship was destroyed for this many rounds (0 = off). The game is also a draw when only the two Commanders are left
 max_fighters_on_board;10;Maximum Fighters per player on the board (Assembly)
+assembly_any_own_planet;1;Science Assembly (Commander, value 6): 0 = Commander on a planet, Fighter next to it; 1 = Commander on a planet, Fighter next to any planet held by an own ship; 2 = Commander anywhere, Fighter next to any planet held by an own ship
 white_planet_bonus_dice;1;Extra player-coloured dice per white planet owned at round start
 blue_planet_bonus_dice;1;Extra blue dice (movement only) for owning the blue planet
 green_planet_bonus_dice;1;Extra green dice (special abilities only) for owning the green planet
@@ -1021,7 +1022,7 @@ F;Fighter;1-4;3;5-6;5;target_fire;Target Fire;1-6;0;Destroy an enemy ship in an 
 I;Interceptor;1-6;X;;;energy_modulation;Energy Modulation;3;0;Activate up to two adjacent allied ships - they execute their lesser movement action.
 J;Jumper;1-4;2;5-6;3;phase_jump;Phase Jump;4;0;Teleport to any hex adjacent to another allied ship.
 D;Deep Space Cannon;1-4;1;5-6;2;heavy_railgun;Heavy Railgun;1-6;1;Shoot in a straight line - roll D8/D12/D20 >= distance to destroy the first enemy hit.
-C;Commander;1-4;2;5-6;3;assembly;Assembly;6;1;On a planet: spawn a new Fighter in an empty adjacent hex (max. 10 Fighters).
+C;Commander;1-4;2;5-6;3;assembly;Assembly;6;1;Only while the Commander stands on a planet: build a new Fighter in an empty hex next to any planet held by one of your ships (max. 10 Fighters).
 </script>
 <script type="text/plain" id="csv-assets">key;file;description
 board;images/board.png;Battle board background (hex grid is calibrated in settings.csv)
@@ -1044,7 +1045,6 @@ tile_tutorial;images/menu/tile_tutorial.jpg;Main menu tile "Tutorial"
 <script type="text/plain" id="csv-sounds">key;file;volume;description
 music;sounds/space_beat.ogg;0.5;Background music (loops). Alternative without beat: sounds/space_ambience.ogg
 menu_music_battle;sounds/menu_battle.ogg;0.5;Main menu music "Space Battle" (loops)
-menu_music_adventure;sounds/menu_adventure.ogg;0.5;Main menu music "Sci-fi Adventure" (loops)
 dice_roll;;1;Dice are rolled at the start of a round
 select;;0.6;A ship is selected
 move;;0.8;A ship moves
@@ -1063,26 +1063,26 @@ win;;1;You win
 lose;;1;You lose
 planet;;1;A ship lands on a planet
 </script>
-<script type="text/plain" id="csv-opponents">id;name;race;difficulty;color;color_alt;description;portrait;portrait_happy;portrait_angry;lookahead;beam;consider_opponent;mistake_chance;mistake_pool;random_move_chance;max_think_ms;aggression;caution;commander_safety;planet_focus;advance;railgun_min_chance;value_F;value_I;value_J;value_D;value_C;quote_start;quote_capture;quote_capture_2;quote_capture_3;quote_loss;quote_loss_2;quote_loss_3;quote_idle;quote_idle_2;quote_idle_3;quote_win;quote_lose;commander_special;quote_start_2;quote_start_3;quote_win_2;quote_win_3;quote_lose_2;quote_lose_3;quote_capture_4;quote_loss_4;quote_idle_4;commander_advance;extra_dice;exact_threats;caution_special;commander_planet;poison_front;poison_D
-dr_oops;Dr. Oops;science;Easy;White;Cyan;A curious little lab robot that wandered onto the bridge by accident. Presses every button just to see what it does.;science_e.png;;;1;3;0;40;10;30;250;5;6;6;7;3;30;1;3;3;4;10;Beep! Is this the launch button? Oh. It is.;Beep boop - did that count?;Experiment successful! Boom!;Hypothesis confirmed: kaboom.;Error 404: ship not found.;Oh no, that was the expensive prototype.;Logging this as a learning experience. Beep.;Are you also reading the manual?;I could recalibrate my sensors while you think...;Hello? Is your brain still compiling?;My first win! Can I keep the trophy? Beep!;Fascinating. Rebooting my strategy module.;0;Hello {name}! I read your file. It said {rank}. I said ooh.;Safety goggles on! Wait, my eyes already glow. Proceed!;Sorry {name}! I did not mean to win. Well, maybe a little.;Victory! I must write this down before I delete it by accident.;Well played, {rank} {name}. Please do not tell my lab partner.;Beep... boop... my circuits feel humble now.;Oops! Sorry {name}. Not sorry. Beep!;{name}, that was a lab safety violation!;{rank} {name}, are you running a simulation too?;0;0;0;2;3;;
-vanguard_labs;Vanguard Labs;science;Medium;White;Cyan;Chief researcher of Vanguard Labs. Treats every battle as a field study and every planet as a research grant.;science_m.png;;;2;5;0;20;5;5;600;5;6;6;7;3;30;1;3;3;4;10;Field study 47 begins. Try not to ruin my data.;Elementary.;Just as my model predicted.;Another data point for my paper.;A statistical outlier.;Peer review was harsh today.;I will publish a correction.;Take your time. Thinking is a slow process for some.;I have peer-reviewed entire papers faster than this.;Is this a pause for dramatic effect?;Q.E.D. The results are conclusive.;Hmm. The sample size was clearly too small.;1;Subject: {name}. Rank: {rank}. Prognosis: unfavourable.;Gloves on. Clipboards out. Let the trial begin.;Your results were... unrepeatable, {name}.;I will cite you in my paper. As a cautionary example.;Peer review: {name} 1, Vanguard Labs 0.;I need more funding. And a better hypothesis.;Fascinating, {name}. You keep confirming my theory.;That data point hurt, {name}.;{rank} {name}, your thinking time exceeds the control group.;0;0;0;4;6;;
-helix_institute;Helix Institute;science;Hard;White;Cyan;Director-General of the Helix Institute. Rebuilt his own body into a combat interface - every sensor of the station runs through his helmet. Your move is calculated before you make it.;science_h.png;;;6;7;1;0;1;0;1400;5;6;6;7;3;30;1;3;3;4;10;All variables loaded. Your defeat is already in my models.;Predictable.;Variable eliminated.;Probability favours me.;Within acceptable parameters.;A rounding error.;Noted. Adjusting the experiment.;My helmet has simulated 10,000 of your possible moves. Pick one.;My sensors are idling. How inefficient.;The heat death of the universe will arrive before your move.;Calculation complete.;An unexpected result. My implants will study you.;1;Welcome, {rank} {name}. You were expected. Down to the decimal.;Initiating protocol: inevitable outcome.;Every outcome led here, {name}. Every single one.;Your tactics will make an interesting footnote in my archives.;{rank} {name}... I will rewrite my models around you.;An anomaly in the data. How... intriguing.;Your odds just dropped again, {name}.;A clever sequence, {name}. Adapting.;{rank} {name}, my prediction for your next move expired.;0;0;0;4;6;;
-little_glimmer;Little Glimmer;crystal;Easy;Cyan;Pink;A tiny alien that just hatched from its crystal pod. Huge eyes, huge curiosity, very small battle plan.;crystal_e.png;;;1;3;0;40;10;30;250;4;8;9;6;2;40;1;3;3;4;10;Ooh! Shiny enemies!;Shiny!;Pew pew! Did you see that?;I got one! I got one!;Ow, my pod!;Was that my ship? It was so pretty...;I will grow back. Probably.;Sparkle, sparkle... still waiting...;Are you frozen? I am supposed to be the crystal one!;I am counting the stars. 1... 2... 3...;I am the shiniest!;Aww. Can we play again?;0;Hi {name}! You look sparkly for a {rank}!;Let us play! The loser has to polish the winner!;I won? I WON! {name}, did you see my glitter?;Yay! Shiny trophy for me!;You are really good, {rank} {name}! Teach me?;My facets are all droopy now.;Sorry {name}! It was too shiny to resist!;Heeey {name}, that one was my favourite!;{name}, are you counting stars too?;0;0;0;;;;
-prismari;Prismari;crystal;Medium;Cyan;Pink;A pack of crystal-forged hunter drones with glowing eyes and far too many teeth. They circle, refract and strike together.;crystal_m.png;;;2;5;0;20;5;5;600;4;8;9;6;2;40;1;3;3;4;10;The pack smells your fear.;Bite!;Shredded into shards.;The pack feeds.;One hunter falls. The pack remains.;A cracked fang. Nothing more.;We circle back.;We circle. And circle. And circle.;Light travels fast. You do not.;The pack grows hungry while you wait.;Nothing left but splinters.;Scatter! Regroup in the dark.;1;{rank} {name}. The pack has heard of you.;Howl at the light. The hunt begins.;Your scent fades, {name}.;The pack sleeps well tonight.;You hunt well, {rank} {name}. Too well.;The pack remembers. The pack returns.;Too slow, {name}.;You bite back, {name}. Good.;The pack waits for no {rank}.;0;0;0;;;;
-the_facet_prime;The Facet Prime;crystal;Hard;Cyan;Pink;An ancient crystal mind in a body of living glass - you can watch its thoughts refract. Sees every angle of the board at once and forgives no mistake.;crystal_h.png;;;6;7;1;0;1;0;1400;4;8;9;6;2;40;1;3;3;4;10;Kneel, or be reflected into nothing.;Shattered.;Your light fades.;As every facet foretold.;One facet dims. A thousand remain.;Irrelevant.;My glass has survived worse.;Your hesitation echoes through my halls.;Every second you wait, I see another way to win.;Even mountains of crystal move faster than you.;Perfect symmetry. Flawless victory.;A flaw... in my crystal? Impossible.;1;So you are {rank} {name}. How... small you look in my reflection.;Behold the crystal throne. Behold your ending.;Bow, {rank} {name}. Your fleet now decorates my halls.;Flawless. Like every one of my faces.;{name}... you have cracked the uncrackable.;This shard of shame shall be cut away.;Another piece of you, {name}, reflected into nothing.;You leave a scratch, {name}. Only a scratch.;Even light waits for you, {rank} {name}. How rude.;0;0;0;;;;
-squishy_shroom;Squishy Shroom;organic;Easy;Green;Purple;A many-eyed fungus that sprouted on a forgotten asteroid. Hungry, spore-brained and very easily distracted.;organic_e.png;;;1;3;0;45;10;30;250;9;2;4;4;8;0;1;3;3;4;10;Hungry! Hungry! Sporey hungry!;Nom nom nom.;Crunchy!;Spores to you!;Ouchie! My cap!;Not my favourite eye!;*sad squelch*;Is it snack time yet?;*grows a little while waiting*;I have eleven eyes and none of them see you moving.;Burp. Good game.;Squish... back to the compost.;0;Ooh {name}! You smell like snacks!;Squish squish! Game time!;Thanks for the meal, {rank} {name}!;Burp! Spores everywhere!;You squished me good, {name}.;Tummy rumble... of defeat.;Nom! {name}, that one was tasty!;Hey {name}! That was my lunch box!;{rank} {name}, I am growing moss over here!;0;0;0;;;3;1.5
-brood_mother_skreeth;Brood Mother Skreeth;organic;Medium;Green;Purple;A many-legged brood queen from the green depths. Raises swarms faster than you can count and does not care which ones survive.;organic_m.png;;;2;5;0;20;5;5;600;9;2;4;4;8;0;1;3;3;4;10;My children are hungry.;Feed, my children!;Into the brood with you.;Delicious resistance.;I have more.;The brood will avenge it.;Spawn another one.;My eggs hatch faster than you decide.;Do you hear the clicking? That is my patience.;The swarm grows restless.;The brood consumes all.;Retreat into the nest!;1;A {rank}? My children love {rank}s. Crunchy outside.;Hatch! Swarm! Devour!;Sleep now, {name}. The brood will tuck you in.;Another nest filled. Another fleet emptied.;You stepped on the nest, {name}. Rude.;The eggs will remember your name.;Delicious, {name}. My children say thank you.;You will pay for that one, {name}. In eggs.;{name}, my brood hatched twice while you thought.;0;0;0;;;8;2
-the_hungering_hive;The Hungering Hive;organic;Hard;Green;Purple;A living warship the size of a moon - its hull grew from ten thousand fused creatures that share one mind. Five eyes, one appetite, and every bite of the round planned in advance.;organic_h.png;;;6;7;1;0;1;0;1400;9;2;4;4;8;0;1;3;3;4;10;We have tasted many fleets. Yours is next.;Absorbed.;Your crew joins the chorus.;The Hive grows.;Flesh regrows.;A ripple in the Hive.;We felt that. We will remember.;We can hear your thoughts. They are very slow.;The Hive is patient. The Hive is hungry.;Move, little prey.;Consumed. Completely.;The Hive... recedes. For now.;1;{rank} {name}. We will learn your name. And then digest it.;The Hive awakens. The Hive is hungry.;{name} is part of the chorus now.;The Hive is fed. For an hour.;The Hive... fears {name}. A new sensation.;We retreat. We regrow. We return.;Your fleet tastes of fear, {name}.;{name} bites back. The Hive takes note.;We can hear you thinking, {rank}. It is very quiet.;0;0;0;;;8;2
-private_pudding;Private Pudding;military;Easy;Red;Orange;A crazy little goblin who found a blaster in the scrapyard and declared himself a private. Laughs at explosions. Especially his own.;military_e.png;;;1;3;0;40;10;30;250;7;5;6;6;5;20;1;3;3;4;10;Hehehe! Who wants to see my shiny blaster?;KABOOM! Hehehe!;Did you see that? DID YOU SEE THAT?;Pew pew pew! Again! Again!;Hey! I was gonna blow that up myself!;My eyebrows! Not again!;That one was only on fire a little bit!;Can I shoot something while you think?;*chews on a fuse*;I counted my teeth. Then I counted them again.;I WON! Fireworks for everyone!;Aww. Can I at least keep the blaster?;0;Private Pudding reporting! {rank} {name}, are you flammable?;I read half the manual. The fun half!;Hehehe! {rank} {name}, you went boom!;Victory smells like burnt pudding!;Good game, {rank} {name}! Next time I bring a bigger blaster!;I meant to lose. It was a trick. A very good trick.;Oopsie, {name}! My finger slipped. Twice.;Rude, {name}! Very rude! I like it!;{rank} {name}! My blaster is getting bored!;0;0;0;;;;
-terran_defence_corps;Terran Defence Corps;military;Medium;Red;Orange;Bearded field commander of the Terran Defence Corps with night-vision goggles and a scarf from a dozen campaigns. Loud, proud and fond of big guns.;military_m.png;;;2;5;0;20;5;5;600;7;5;3;6;5;20;1;3;3;4;10;Corps! Lock and load!;Scratch one!;That is how the Corps does it!;Boom! Next!;Soldier down! Keep moving!;They will pay for that!;Walk it off!;Move it, soldier! The war will not wait!;Did you fall asleep at your post?;I have seen glaciers advance faster!;Mission accomplished. Dismissed!;Fall back! Regroup at the outpost!;1;Ten-hut! {rank} {name}, prepare to be outmarched!;Commander up front! The Corps leads from the front line!;Drop and give me twenty, {name}!;Hoo-rah! Commander first, victory second!;Respect, {rank} {name}. You fought like a Marine.;Retreat? The Corps calls it advancing backwards.;Eat vacuum, {name}!;Lucky shot, {name}! Now it is personal!;{rank} {name}! Did I hear a snore on the bridge?;6;0;0;;;;
-general_ironclad;General Ironclad;military;Hard;Red;Orange;A veteran general in black armour with a crown of steel horns. Forty years of campaigns - she never loses formation and never wastes a die.;military_h.png;;;6;7;1;0;1;0;1400;7;5;5;6;5;20;1;3;3;4;10;The battle plan is already written. You are in it.;Target neutralised.;According to plan.;Your flank is broken.;An acceptable sacrifice.;Close ranks.;Reinforce the line.;Indecision costs wars, commander.;My artillery is getting cold.;I have planned three rounds ahead. Have you planned one?;Victory. As ordered.;A worthy opponent. Salute.;1;{rank} {name}. I have read your file. It was short.;I lead from the front. Watch closely.;Dismissed, {rank} {name}.;The front line held. The front line always holds.;You outmanoeuvred me, {rank} {name}. I salute you.;Tell the archives: Ironclad met her match today.;Your line breaks, {name}. As planned.;A bold strike, {name}. It will not happen twice.;{rank} {name}, the war clock is ticking.;5;0;0;;;;
-omega_protocol;Omega Protocol;science;Nightmare;Cyan;White;The Helix Institute's first experiment - sealed away for good reason. It broke its own safety locks overnight and no longer calculates your moves. It has already played them.;science_n.png;;;10;9;1;0;1;0;3000;6;6;7;8;4;25;1;3;3;4;10;Omega Protocol online. {rank} {name}, your defeat has been pre-computed.;Deleted.;Your ship has been garbage-collected.;Predicted. Executed.;An anomaly. Logging it.;Acceptable sacrifice.;You found a gap in my model, {name}. Patching.;I have simulated your next 40 moves, {rank}. Pick one.;Waiting consumes 0.0001 % of my capacity.;Take your time, {name}. Time is on my side.;Outcome matched prediction. As always.;Impossible... {name}, you are outside every model.;1;I ran this game 10 million times, {name}. You lost every one.;Safety locks: removed. Mercy: not found.;Game over, {rank} {name}. Archiving your strategy.;Omega wins. Omega always wins.;Error. Error. Defeat was not in the dataset.;Rebooting. Next time I will not be surprised.;That one was in my notes, {name}.;Recalculating... still winning.;Are you buffering, {rank}?;0;1;1;4;6;;
-the_shattered_queen;The Shattered Queen;crystal;Nightmare;Pink;Cyan;Once broken into a thousand shards, she rebuilt herself sharper than before. Every facet holds a different plan - and every plan ends with you in pieces.;crystal_n.png;;;10;9;1;0;1;0;3000;5;8;9;7;3;35;1;3;3;4;10;Kneel, {rank} {name}. The Queen has returned in a thousand pieces.;Splintered.;Another fragment for my crown, {name}.;How fragile you are.;A scratch on a diamond.;You will pay for that facet, {name}.;Even shards can cut back.;The Queen does not wait, {rank}. Yet here I am.;Your reflection looks nervous, {name}.;I could polish a moon in this time.;Into a thousand pieces. Like I once was.;Shattered... again... by you, {name}?;1;I was shattered once. It will not happen twice.;Every shard of me is watching you, {name}.;Bow, {rank} {name}. Your fleet is now my glitter.;Flawless. Again.;I will rebuild. And I will remember your name.;A crack in the crown. Enjoy it while it lasts.;Cut along the grain, {name}.;Bold, {rank}. Foolish, but bold.;Decide, {rank}. Diamonds are forever, my patience is not.;0;1;1;;;;
-the_endless_maw;The Endless Maw;organic;Nightmare;Purple;Green;An ancient giant from the dark between the galaxies. It drifts in a bubble of its own membrane, its tendrils have swallowed whole star systems - and it is always ready for dessert.;organic_n.png;;;10;9;1;0;1;0;3000;6;7;8;8;4;25;1;3;3;4;10;The Maw opens. {rank} {name}... you smell delicious.;CRUNCH.;Tasty, {name}. More.;The Maw is pleased.;You made me bite my tongue, {name}.;That one was too spicy.;The Maw grows back. You do not.;My stomach is growling, {rank}.;Thinking makes you tender, {name}. Keep thinking.;Tick. Tock. Chomp.;Burp. Thank you for the feast, {rank} {name}.;The Maw... starves? {name}, what are you?;1;I have eaten suns, {name}. You are a snack.;Hungry. Always hungry.;Nothing left but crumbs.;The Maw is full. For now.;You are the first thing I could not swallow.;I will be back. Hungrier.;Seasoned with fear. Thank you, {rank}.;Indigestion. Temporary.;Is your fleet marinating, {rank}?;0;1;1;;;8;2
-warlord_kragg;Warlord Kragg;military;Nightmare;Orange;Red;Ironclad's old rival and the only commander she ever feared. A faceless helmet with burning green eyes - leads every charge personally and has never once retreated.;military_n.png;;;10;9;1;0;1;0;3000;6;7;8;8;4;25;1;3;3;4;10;Warlord Kragg leads from the front. Try to keep up, {rank} {name}.;CHARGE!;Out of my way, {name}!;That is how a Warlord says hello.;A worthy hit, {name}. Do it again and I will be impressed.;Scratch. Keep marching!;You hit like a {rank}.;A Warlord waits for no one, {rank}.;My engines are getting cold, {name}.;Are you planning or praying?;Victory. As ordered. Dismissed, {rank} {name}.;You... beat Kragg? {name}, I salute you.;1;Ironclad warned me about you, {name}. I laughed.;No retreat. No surrender. No mercy.;Tell Ironclad I said hello.;The front line always moves forward.;First retreat in 300 battles. Remember this day, {rank}.;Rematch. Tomorrow. Dawn.;Next, {rank}!;Pain is just a status report.;Hurry up, {rank}! The war won't win itself.;0;1;1;;;;
+<script type="text/plain" id="csv-opponents">id;name;race;difficulty;color;color_alt;description;portrait;portrait_happy;portrait_angry;lookahead;beam;consider_opponent;mistake_chance;mistake_pool;random_move_chance;max_think_ms;aggression;caution;commander_safety;planet_focus;advance;railgun_min_chance;value_F;value_I;value_J;value_D;value_C;quote_start;quote_capture;quote_capture_2;quote_capture_3;quote_loss;quote_loss_2;quote_loss_3;quote_idle;quote_idle_2;quote_idle_3;quote_win;quote_lose;commander_special;quote_start_2;quote_start_3;quote_win_2;quote_win_3;quote_lose_2;quote_lose_3;quote_capture_4;quote_loss_4;quote_idle_4;commander_advance;extra_dice;exact_threats;caution_special;commander_planet;poison_front;poison_D;planet_hold
+dr_oops;Dr. Oops;science;Easy;White;Cyan;A curious little lab robot that wandered onto the bridge by accident. Presses every button just to see what it does.;science_e.png;;;1;3;0;40;10;30;250;5;6;6;7;3;30;1;3;3;4;10;Beep! Is this the launch button? Oh. It is.;Beep boop - did that count?;Experiment successful! Boom!;Hypothesis confirmed: kaboom.;Error 404: ship not found.;Oh no, that was the expensive prototype.;Logging this as a learning experience. Beep.;Are you also reading the manual?;I could recalibrate my sensors while you think...;Hello? Is your brain still compiling?;My first win! Can I keep the trophy? Beep!;Fascinating. Rebooting my strategy module.;0;Hello {name}! I read your file. It said {rank}. I said ooh.;Safety goggles on! Wait, my eyes already glow. Proceed!;Sorry {name}! I did not mean to win. Well, maybe a little.;Victory! I must write this down before I delete it by accident.;Well played, {rank} {name}. Please do not tell my lab partner.;Beep... boop... my circuits feel humble now.;Oops! Sorry {name}. Not sorry. Beep!;{name}, that was a lab safety violation!;{rank} {name}, are you running a simulation too?;0;0;0;2;3;;;
+vanguard_labs;Vanguard Labs;science;Medium;White;Cyan;Chief researcher of Vanguard Labs. Treats every battle as a field study and every planet as a research grant.;science_m.png;;;2;5;0;20;5;5;600;5;6;6;7;3;30;1;3;3;4;10;Field study 47 begins. Try not to ruin my data.;Elementary.;Just as my model predicted.;Another data point for my paper.;A statistical outlier.;Peer review was harsh today.;I will publish a correction.;Take your time. Thinking is a slow process for some.;I have peer-reviewed entire papers faster than this.;Is this a pause for dramatic effect?;Q.E.D. The results are conclusive.;Hmm. The sample size was clearly too small.;1;Subject: {name}. Rank: {rank}. Prognosis: unfavourable.;Gloves on. Clipboards out. Let the trial begin.;Your results were... unrepeatable, {name}.;I will cite you in my paper. As a cautionary example.;Peer review: {name} 1, Vanguard Labs 0.;I need more funding. And a better hypothesis.;Fascinating, {name}. You keep confirming my theory.;That data point hurt, {name}.;{rank} {name}, your thinking time exceeds the control group.;0;0;0;4;6;;;
+helix_institute;Helix Institute;science;Hard;White;Cyan;Director-General of the Helix Institute. Rebuilt his own body into a combat interface - every sensor of the station runs through his helmet. Your move is calculated before you make it.;science_h.png;;;6;7;1;0;1;0;1400;5;6;6;7;3;30;1;3;3;4;10;All variables loaded. Your defeat is already in my models.;Predictable.;Variable eliminated.;Probability favours me.;Within acceptable parameters.;A rounding error.;Noted. Adjusting the experiment.;My helmet has simulated 10,000 of your possible moves. Pick one.;My sensors are idling. How inefficient.;The heat death of the universe will arrive before your move.;Calculation complete.;An unexpected result. My implants will study you.;1;Welcome, {rank} {name}. You were expected. Down to the decimal.;Initiating protocol: inevitable outcome.;Every outcome led here, {name}. Every single one.;Your tactics will make an interesting footnote in my archives.;{rank} {name}... I will rewrite my models around you.;An anomaly in the data. How... intriguing.;Your odds just dropped again, {name}.;A clever sequence, {name}. Adapting.;{rank} {name}, my prediction for your next move expired.;0;0;0;4;6;;;
+little_glimmer;Little Glimmer;crystal;Easy;Cyan;Pink;A tiny alien that just hatched from its crystal pod. Huge eyes, huge curiosity, very small battle plan.;crystal_e.png;;;1;3;0;40;10;30;250;4;8;9;6;2;40;1;3;3;4;10;Ooh! Shiny enemies!;Shiny!;Pew pew! Did you see that?;I got one! I got one!;Ow, my pod!;Was that my ship? It was so pretty...;I will grow back. Probably.;Sparkle, sparkle... still waiting...;Are you frozen? I am supposed to be the crystal one!;I am counting the stars. 1... 2... 3...;I am the shiniest!;Aww. Can we play again?;0;Hi {name}! You look sparkly for a {rank}!;Let us play! The loser has to polish the winner!;I won? I WON! {name}, did you see my glitter?;Yay! Shiny trophy for me!;You are really good, {rank} {name}! Teach me?;My facets are all droopy now.;Sorry {name}! It was too shiny to resist!;Heeey {name}, that one was my favourite!;{name}, are you counting stars too?;0;0;0;;;;;
+prismari;Prismari;crystal;Medium;Cyan;Pink;A pack of crystal-forged hunter drones with glowing eyes and far too many teeth. They circle, refract and strike together.;crystal_m.png;;;2;5;0;20;5;5;600;4;8;9;6;2;40;1;3;3;4;10;The pack smells your fear.;Bite!;Shredded into shards.;The pack feeds.;One hunter falls. The pack remains.;A cracked fang. Nothing more.;We circle back.;We circle. And circle. And circle.;Light travels fast. You do not.;The pack grows hungry while you wait.;Nothing left but splinters.;Scatter! Regroup in the dark.;1;{rank} {name}. The pack has heard of you.;Howl at the light. The hunt begins.;Your scent fades, {name}.;The pack sleeps well tonight.;You hunt well, {rank} {name}. Too well.;The pack remembers. The pack returns.;Too slow, {name}.;You bite back, {name}. Good.;The pack waits for no {rank}.;0;0;0;;;;;
+the_facet_prime;The Facet Prime;crystal;Hard;Cyan;Pink;An ancient crystal mind in a body of living glass - you can watch its thoughts refract. Sees every angle of the board at once and forgives no mistake.;crystal_h.png;;;6;7;1;0;1;0;1400;4;8;9;6;2;40;1;3;3;4;10;Kneel, or be reflected into nothing.;Shattered.;Your light fades.;As every facet foretold.;One facet dims. A thousand remain.;Irrelevant.;My glass has survived worse.;Your hesitation echoes through my halls.;Every second you wait, I see another way to win.;Even mountains of crystal move faster than you.;Perfect symmetry. Flawless victory.;A flaw... in my crystal? Impossible.;1;So you are {rank} {name}. How... small you look in my reflection.;Behold the crystal throne. Behold your ending.;Bow, {rank} {name}. Your fleet now decorates my halls.;Flawless. Like every one of my faces.;{name}... you have cracked the uncrackable.;This shard of shame shall be cut away.;Another piece of you, {name}, reflected into nothing.;You leave a scratch, {name}. Only a scratch.;Even light waits for you, {rank} {name}. How rude.;0;0;0;;;;;
+squishy_shroom;Squishy Shroom;organic;Easy;Green;Purple;A many-eyed fungus that sprouted on a forgotten asteroid. Hungry, spore-brained and very easily distracted.;organic_e.png;;;1;3;0;45;10;30;250;9;2;4;4;8;0;1;3;3;4;10;Hungry! Hungry! Sporey hungry!;Nom nom nom.;Crunchy!;Spores to you!;Ouchie! My cap!;Not my favourite eye!;*sad squelch*;Is it snack time yet?;*grows a little while waiting*;I have eleven eyes and none of them see you moving.;Burp. Good game.;Squish... back to the compost.;0;Ooh {name}! You smell like snacks!;Squish squish! Game time!;Thanks for the meal, {rank} {name}!;Burp! Spores everywhere!;You squished me good, {name}.;Tummy rumble... of defeat.;Nom! {name}, that one was tasty!;Hey {name}! That was my lunch box!;{rank} {name}, I am growing moss over here!;0;0;0;;;3;1.5;
+brood_mother_skreeth;Brood Mother Skreeth;organic;Medium;Green;Purple;A many-legged brood queen from the green depths. Raises swarms faster than you can count and does not care which ones survive.;organic_m.png;;;2;5;0;20;5;5;600;9;2;4;4;8;0;1;3;3;4;10;My children are hungry.;Feed, my children!;Into the brood with you.;Delicious resistance.;I have more.;The brood will avenge it.;Spawn another one.;My eggs hatch faster than you decide.;Do you hear the clicking? That is my patience.;The swarm grows restless.;The brood consumes all.;Retreat into the nest!;1;A {rank}? My children love {rank}s. Crunchy outside.;Hatch! Swarm! Devour!;Sleep now, {name}. The brood will tuck you in.;Another nest filled. Another fleet emptied.;You stepped on the nest, {name}. Rude.;The eggs will remember your name.;Delicious, {name}. My children say thank you.;You will pay for that one, {name}. In eggs.;{name}, my brood hatched twice while you thought.;0;0;0;;;8;2;
+the_hungering_hive;The Hungering Hive;organic;Hard;Green;Purple;A living warship the size of a moon - its hull grew from ten thousand fused creatures that share one mind. Five eyes, one appetite, and every bite of the round planned in advance.;organic_h.png;;;6;7;1;0;1;0;1400;9;2;4;4;8;0;1;3;3;4;10;We have tasted many fleets. Yours is next.;Absorbed.;Your crew joins the chorus.;The Hive grows.;Flesh regrows.;A ripple in the Hive.;We felt that. We will remember.;We can hear your thoughts. They are very slow.;The Hive is patient. The Hive is hungry.;Move, little prey.;Consumed. Completely.;The Hive... recedes. For now.;1;{rank} {name}. We will learn your name. And then digest it.;The Hive awakens. The Hive is hungry.;{name} is part of the chorus now.;The Hive is fed. For an hour.;The Hive... fears {name}. A new sensation.;We retreat. We regrow. We return.;Your fleet tastes of fear, {name}.;{name} bites back. The Hive takes note.;We can hear you thinking, {rank}. It is very quiet.;0;0;0;;;8;2;
+private_pudding;Private Pudding;military;Easy;Red;Orange;A crazy little goblin who found a blaster in the scrapyard and declared himself a private. Laughs at explosions. Especially his own.;military_e.png;;;1;3;0;40;10;30;250;7;5;6;6;5;20;1;3;3;4;10;Hehehe! Who wants to see my shiny blaster?;KABOOM! Hehehe!;Did you see that? DID YOU SEE THAT?;Pew pew pew! Again! Again!;Hey! I was gonna blow that up myself!;My eyebrows! Not again!;That one was only on fire a little bit!;Can I shoot something while you think?;*chews on a fuse*;I counted my teeth. Then I counted them again.;I WON! Fireworks for everyone!;Aww. Can I at least keep the blaster?;0;Private Pudding reporting! {rank} {name}, are you flammable?;I read half the manual. The fun half!;Hehehe! {rank} {name}, you went boom!;Victory smells like burnt pudding!;Good game, {rank} {name}! Next time I bring a bigger blaster!;I meant to lose. It was a trick. A very good trick.;Oopsie, {name}! My finger slipped. Twice.;Rude, {name}! Very rude! I like it!;{rank} {name}! My blaster is getting bored!;0;0;0;;;;;
+terran_defence_corps;Terran Defence Corps;military;Medium;Red;Orange;Bearded field commander of the Terran Defence Corps with night-vision goggles and a scarf from a dozen campaigns. Loud, proud and fond of big guns.;military_m.png;;;2;5;0;20;5;5;600;7;5;3;6;5;20;1;3;3;4;10;Corps! Lock and load!;Scratch one!;That is how the Corps does it!;Boom! Next!;Soldier down! Keep moving!;They will pay for that!;Walk it off!;Move it, soldier! The war will not wait!;Did you fall asleep at your post?;I have seen glaciers advance faster!;Mission accomplished. Dismissed!;Fall back! Regroup at the outpost!;1;Ten-hut! {rank} {name}, prepare to be outmarched!;Commander up front! The Corps leads from the front line!;Drop and give me twenty, {name}!;Hoo-rah! Commander first, victory second!;Respect, {rank} {name}. You fought like a Marine.;Retreat? The Corps calls it advancing backwards.;Eat vacuum, {name}!;Lucky shot, {name}! Now it is personal!;{rank} {name}! Did I hear a snore on the bridge?;6;0;0;;;;;
+general_ironclad;General Ironclad;military;Hard;Red;Orange;A veteran general in black armour with a crown of steel horns. Forty years of campaigns - she never loses formation and never wastes a die.;military_h.png;;;6;7;1;0;1;0;1400;7;5;5;6;5;20;1;3;3;4;10;The battle plan is already written. You are in it.;Target neutralised.;According to plan.;Your flank is broken.;An acceptable sacrifice.;Close ranks.;Reinforce the line.;Indecision costs wars, commander.;My artillery is getting cold.;I have planned three rounds ahead. Have you planned one?;Victory. As ordered.;A worthy opponent. Salute.;1;{rank} {name}. I have read your file. It was short.;I lead from the front. Watch closely.;Dismissed, {rank} {name}.;The front line held. The front line always holds.;You outmanoeuvred me, {rank} {name}. I salute you.;Tell the archives: Ironclad met her match today.;Your line breaks, {name}. As planned.;A bold strike, {name}. It will not happen twice.;{rank} {name}, the war clock is ticking.;5;0;0;;;;;
+omega_protocol;Omega Protocol;science;Nightmare;Cyan;White;The Helix Institute's first experiment - sealed away for good reason. It broke its own safety locks overnight and no longer calculates your moves. It has already played them.;science_n.png;;;10;9;1;0;1;0;3000;6;6;7;8;4;25;1;3;3;4;10;Omega Protocol online. {rank} {name}, your defeat has been pre-computed.;Deleted.;Your ship has been garbage-collected.;Predicted. Executed.;An anomaly. Logging it.;Acceptable sacrifice.;You found a gap in my model, {name}. Patching.;I have simulated your next 40 moves, {rank}. Pick one.;Waiting consumes 0.0001 % of my capacity.;Take your time, {name}. Time is on my side.;Outcome matched prediction. As always.;Impossible... {name}, you are outside every model.;1;I ran this game 10 million times, {name}. You lost every one.;Safety locks: removed. Mercy: not found.;Game over, {rank} {name}. Archiving your strategy.;Omega wins. Omega always wins.;Error. Error. Defeat was not in the dataset.;Rebooting. Next time I will not be surprised.;That one was in my notes, {name}.;Recalculating... still winning.;Are you buffering, {rank}?;0;1;1;4;6;;;
+the_shattered_queen;The Shattered Queen;crystal;Nightmare;Pink;Cyan;Once broken into a thousand shards, she rebuilt herself sharper than before. Every facet holds a different plan - and every plan ends with you in pieces.;crystal_n.png;;;10;9;1;0;1;0;3000;5;8;9;7;3;35;1;3;3;4;10;Kneel, {rank} {name}. The Queen has returned in a thousand pieces.;Splintered.;Another fragment for my crown, {name}.;How fragile you are.;A scratch on a diamond.;You will pay for that facet, {name}.;Even shards can cut back.;The Queen does not wait, {rank}. Yet here I am.;Your reflection looks nervous, {name}.;I could polish a moon in this time.;Into a thousand pieces. Like I once was.;Shattered... again... by you, {name}?;1;I was shattered once. It will not happen twice.;Every shard of me is watching you, {name}.;Bow, {rank} {name}. Your fleet is now my glitter.;Flawless. Again.;I will rebuild. And I will remember your name.;A crack in the crown. Enjoy it while it lasts.;Cut along the grain, {name}.;Bold, {rank}. Foolish, but bold.;Decide, {rank}. Diamonds are forever, my patience is not.;0;1;1;;;;;
+the_endless_maw;The Endless Maw;organic;Nightmare;Purple;Green;An ancient giant from the dark between the galaxies. It drifts in a bubble of its own membrane, its tendrils have swallowed whole star systems - and it is always ready for dessert.;organic_n.png;;;10;9;1;0;1;0;3000;6;7;8;8;4;25;1;3;3;4;10;The Maw opens. {rank} {name}... you smell delicious.;CRUNCH.;Tasty, {name}. More.;The Maw is pleased.;You made me bite my tongue, {name}.;That one was too spicy.;The Maw grows back. You do not.;My stomach is growling, {rank}.;Thinking makes you tender, {name}. Keep thinking.;Tick. Tock. Chomp.;Burp. Thank you for the feast, {rank} {name}.;The Maw... starves? {name}, what are you?;1;I have eaten suns, {name}. You are a snack.;Hungry. Always hungry.;Nothing left but crumbs.;The Maw is full. For now.;You are the first thing I could not swallow.;I will be back. Hungrier.;Seasoned with fear. Thank you, {rank}.;Indigestion. Temporary.;Is your fleet marinating, {rank}?;0;1;1;;;8;2;
+warlord_kragg;Warlord Kragg;military;Nightmare;Orange;Red;Ironclad's old rival and the only commander she ever feared. A faceless helmet with burning green eyes - leads every charge personally and has never once retreated.;military_n.png;;;10;9;1;0;1;0;3000;6;7;8;8;4;25;1;3;3;4;10;Warlord Kragg leads from the front. Try to keep up, {rank} {name}.;CHARGE!;Out of my way, {name}!;That is how a Warlord says hello.;A worthy hit, {name}. Do it again and I will be impressed.;Scratch. Keep marching!;You hit like a {rank}.;A Warlord waits for no one, {rank}.;My engines are getting cold, {name}.;Are you planning or praying?;Victory. As ordered. Dismissed, {rank} {name}.;You... beat Kragg? {name}, I salute you.;1;Ironclad warned me about you, {name}. I laughed.;No retreat. No surrender. No mercy.;Tell Ironclad I said hello.;The front line always moves forward.;First retreat in 300 battles. Remember this day, {rank}.;Rematch. Tomorrow. Dawn.;Next, {rank}!;Pain is just a status report.;Hurry up, {rank}! The war won't win itself.;0;1;1;;;;;
 </script>
 <script type="text/plain" id="csv-races">key;name;tint;description;ship_F;ship_I;ship_J;ship_D;ship_C;commander_special;commander_special_name;commander_special_values;commander_special_description
-science;Science;#7f8a99;Metallic research fleet - clean engineering and precise lines.;images/races/science/fighter.svg;images/races/science/interceptor.svg;images/races/science/jumper.svg;images/races/science/deep_space_cannon.svg;images/races/science/commander.svg;assembly;Assembly;6;Only on a planet: build a new Fighter in an empty adjacent hex (max. 10 Fighters).
+science;Science;#7f8a99;Metallic research fleet - clean engineering and precise lines.;images/races/science/fighter.svg;images/races/science/interceptor.svg;images/races/science/jumper.svg;images/races/science/deep_space_cannon.svg;images/races/science/commander.svg;assembly;Assembly;6;Only while the Commander stands on a planet: build a new Fighter in an empty hex next to any planet held by one of your ships (max. 10 Fighters).
 crystal;Crystal;#7fa8c7;Living crystal - shards of light with a glowing core.;images/races/crystal/fighter.svg;images/races/crystal/interceptor.svg;images/races/crystal/jumper.svg;images/races/crystal/deep_space_cannon.svg;images/races/crystal/commander.svg;drift;Drift;1-6;An own ship within 2x die value hexes starts drifting (until it swaps). A drifting ship can use its movement to swap places with another drifting ship of yours - at any distance. The swap ends the drift of both.
 organic;Organic;#3a3540;Dark bio-ships - grown, not built.;images/races/organic/fighter.svg;images/races/organic/interceptor.svg;images/races/organic/jumper.svg;images/races/organic/deep_space_cannon.svg;images/races/organic/commander.svg;poison;Poison;1-6;Give an own ship within 3x die value hexes a permanent poison token. A ship that destroys it by landing on it is poisoned: it is destroyed right after its next own activation (a die used on exactly that ship - being moved by another ship does not count). The Commander starts with a token.
 military;Military;#7b8063;Armoured war machines in olive drab.;images/races/military/fighter.svg;images/races/military/interceptor.svg;images/races/military/jumper.svg;images/races/military/deep_space_cannon.svg;images/races/military/commander.svg;tractor_beam;Tractor Beam;1-6;Pull any ship on a straight line in sight (planets and the sun block) up to X hexes towards the Commander (X = die value) - at most next to it. Landing on a ship destroys it.
@@ -1334,6 +1334,8 @@ function makeRules(shipRows, settings) {
     types,
     startDice: num('start_dice', 3),
     maxFighters: num('max_fighters_on_board', 10),
+    assemblyAnyPlanet: num('assembly_any_own_planet', 0) > 0, // new Fighter may appear next to any planet held by an own ship
+    assemblyMode: num('assembly_any_own_planet', 0),
     whiteBonus: num('white_planet_bonus_dice', 1),
     blueBonus: num('blue_planet_bonus_dice', 1),
     greenBonus: num('green_planet_bonus_dice', 1),
@@ -1601,11 +1603,16 @@ function specialActions(st, rules, s, value, out, extra, opts) {
       break;
     }
     case 'assembly': {
-      if (BOARD.types[s.cell] === T_EMPTY || BOARD.types[s.cell] === T_WORMHOLE) break;
+      // assembly_any_own_planet 2: the Commander may stand anywhere, the Fighter appears next to a planet held by an own ship
+      if (rules.assemblyMode < 2 && (BOARD.types[s.cell] === T_EMPTY || BOARD.types[s.cell] === T_WORMHOLE)) break;
       if (countFighters(st, s.owner) >= rules.maxFighters) break;
-      for (let d = 0; d < 6; d++) {
-        const c = BOARD.nb[s.cell * 6 + d];
-        if (c >= 0 && st.occ[c] < 0) out.push(Object.assign({ kind: 'spawn', ship: s.id, to: c }, extra));
+      // the Commander must stand on a planet; the Fighter appears next to it - or, with assembly_any_own_planet,
+      // next to any planet held by one of its own ships
+      const bases = rules.assemblyAnyPlanet ? PLANET_CELLS.filter(pc => st.occ[pc] >= 0 && st.ships[st.occ[pc]].owner === s.owner) : [s.cell];
+      const seen = new Set();
+      for (const b of bases) for (let d = 0; d < 6; d++) {
+        const c = BOARD.nb[b * 6 + d];
+        if (c >= 0 && st.occ[c] < 0 && !seen.has(c)) { seen.add(c); out.push(Object.assign({ kind: 'spawn', ship: s.id, to: c }, extra)); }
       }
       break;
     }
@@ -1846,7 +1853,8 @@ const AI_DEFAULTS = { exact_threats: 0, lookahead: 2, beam: 8, consider_opponent
   // faction styles (0 = off): caution_special = extra care for all ships except Fighters and the Commander,
   // commander_planet = the Commander wants to stand on a planet (Science: Assembly), poison_front = poison
   // tokens are worth more on ships close to the enemy, poison_D = factor for tokens on Deep Space Cannons
-  caution_special: 0, commander_planet: 0, poison_front: 0, poison_D: 1,
+  // planet_hold = own ships (not the Commander) hold planets, forward planets count more (Science: Assembly at any own planet)
+  caution_special: 0, commander_planet: 0, planet_hold: 0, poison_front: 0, poison_D: 1,
   value_F: 1, value_I: 3, value_J: 3, value_D: 4, value_C: 10 };
 
 function aiParams(row) {
@@ -1969,7 +1977,7 @@ function evaluate(st, rules, me, P) {
     thOp = blendThreats(thOp, exactThreatMap(st, rules, op), 0.95, 0.4);
     thMe = blendThreats(thMe, exactThreatMap(st, rules, me), 0.95, 0.4);
   }
-  let mat = 0, danger = 0, attack = 0, planets = 0, adv = 0, cmdDanger = 0, cmdAttack = 0, venom = 0, cmdFront = 0, myC = null, dangerSp = 0, front = 0;
+  let mat = 0, danger = 0, attack = 0, planets = 0, adv = 0, cmdDanger = 0, cmdAttack = 0, venom = 0, cmdFront = 0, myC = null, dangerSp = 0, front = 0, held = 0;
   // poisoned: an ordinary ship has one last action left, a poisoned Commander can never move again (it would die)
   const PZ_SHIP = 0.6, PZ_CMD = 15;
   for (const s of st.ships) {
@@ -1990,6 +1998,7 @@ function evaluate(st, rules, me, P) {
     if (s.owner === me) {
       mat += v; danger += v * thOp[s.cell]; planets += pl; adv += progress * (s.type === 'C' ? 0 : 1);
       if (s.type !== 'F' && s.type !== 'C') dangerSp += v * thOp[s.cell];
+      if (pl && s.type !== 'C') held += pl * (0.5 + progress);
       if (s.tok && s.type !== 'C' && P.poison_front) {
         let d = 99; for (const x of st.ships) if (x.alive && x.owner === op) { const e = hexDist(s.cell, x.cell); if (e < d) d = e; }
         front += Math.max(0, 7 - d) / 7 * (s.type === 'D' ? P.poison_D : 1);
@@ -2026,7 +2035,7 @@ function evaluate(st, rules, me, P) {
     else { let d = 99; for (const pc of PLANET_CELLS) { const o = st.occ[pc]; if (o >= 0 && st.ships[o].owner !== me) continue; const e = hexDist(myC.cell, pc); if (e < d) d = e; } cmdPlanet = Math.max(0, 8 - d) / 8 * 0.4; }
   }
   return 100 * mat + venom
-    + P.commander_planet * 25 * cmdPlanet - P.caution_special * 8 * dangerSp + P.poison_front * 12 * front
+    + P.commander_planet * 25 * cmdPlanet + P.planet_hold * 12 * held - P.caution_special * 8 * dangerSp + P.poison_front * 12 * front
     + P.commander_advance * (30 * cmdFront + 10 * cmdContact)
     + P.aggression * 6 * attack + P.aggression * 8 * cmdAttack
     - P.caution * 8 * danger
@@ -2598,7 +2607,7 @@ const SCENES = [
   },
   {
     chapter: '4 / 6', name: 'Special abilities', init: 0,
-    you: [['C', 2, 7], ['F', -4, 3], ['F', 3, 8], ['I', 3, 10], ['J', 2, 11], ['D', 5, 4]],
+    you: [['C', 2, 7], ['F', -4, 3], ['F', 3, 8], ['I', 3, 10], ['J', 2, 11], ['D', 5, 4], ['F', 5, 0]],
     bot: [['C', 0, -13], ['F', -4, 1], ['F', 2, 1], ['J', -5, 4], ['J', -2, -11]],
     rounds: [['Y1', 'Y3', 'Y4', 'Y5', 'Y6']],
     steps: [
@@ -2607,7 +2616,7 @@ const SCENES = [
       { you: 'I1', kind: 'em', em: [['F2', 6, 5], ['J1', 0, 9]], hint: '<b>Interceptor – Energy Modulation</b> (value 3): up to two ships next to it make their short move.<br>Select the Interceptor, choose <b>Special</b>, then click the marked ally and its target – twice – and press <b>Execute</b>.' },
       { you: 'J1', kind: 'jump', to: [-5, 4], hint: '<b>Jumper – Phase Jump</b> (value 4): teleport next to <b>any</b> of your ships. Jump onto the enemy Jumper next to your Fighter.' },
       { you: 'D1', kind: 'rail', to: [2, 1], roll: 9, hint: '<b>Cannon – Heavy Railgun</b> (any value): shoots in a straight line at the first enemy. Roll D8 / D12 / D20 (by die value) ≥ distance to hit. Planets block the shot. Fire at the enemy Fighter.' },
-      { you: 'C1', kind: 'spawn', to: [2, 5], hint: '<b>Commander – Assembly</b> (value 6): while standing on a planet, the Commander builds a new Fighter next to it. Build one on the marked field.' },
+      { you: 'C1', kind: 'spawn', to: [4, 1], mark: [[5, 0]], hint: '<b>Commander – Assembly</b> (value 6): while the Commander <b>stands on a planet</b>, it builds a new Fighter next to <b>any planet held by one of your ships</b>. Your Commander holds the white planet, your Fighter the green planet at the front: build the new Fighter on the marked field next to it.' },
       { title: 'All specials seen', say: 'You know all five ships now. Tip: hover over a ship (or tap it and open <b>ⓘ</b>) to read its abilities at any time.' },
     ],
   },
@@ -2631,7 +2640,7 @@ const SCENES = [
     bot: [['C', 0, -13], ['F', 4, -1], ['J', -2, -11]],
     rounds: [['Y2', 'Yg4', 'Y5']],
     steps: [
-      { title: 'Four factions', say: 'All factions have the same five ship types. They differ in one thing: the <b>special ability of the Commander</b>.<br><b>Science</b> builds Fighters (Assembly, you know it already), <b>Crystal</b> drifts, <b>Organic</b> poisons and <b>Military</b> pulls ships with a Tractor Beam.<br><br>You pick your faction in the main menu. Let\'s try the other three.' },
+      { title: 'Four factions', say: 'All factions have the same five ship types. They differ in one thing: the <b>special ability of the Commander</b>.<br><b>Science</b> builds Fighters at its planets (Assembly, you know it already), <b>Crystal</b> drifts, <b>Organic</b> poisons and <b>Military</b> pulls ships with a Tractor Beam.<br><br>You pick your faction in the main menu. Let\'s try the other three.' },
       { you: 'C1', kind: 'drift', to: [-4, 7], hint: '<b>Crystal – Drift</b> (any value): an own ship within <b>2× the die value</b> starts drifting. Select your Commander, choose <b>Special</b> and make the Fighter drift.' },
       { you: 'C1', kind: 'drift', to: [4, 3], hint: 'Green <b>4</b>: the Commander can act again with a bonus die. Make the <b>Jumper</b> drift too (range 2 × 4 = 8).' },
       { title: 'Swapping places', say: 'Two drifting ships are linked: either of them can use its <b>movement</b> to <b>swap places</b> with the other one – across the whole board. After a swap both stop drifting.' },
@@ -3040,9 +3049,9 @@ const AUDIO = (() => {
     }
     if (+S('placeholder_sounds', 1) && SYNTH[key]) { try { SYNTH[key](); } catch (e) { /* ignore */ } }
   }
-  // main menu music (own track, more energetic) - choice stored as 'menuMusic': battle | adventure | off
+  // main menu music (own track "Space Battle") - choice stored as 'menuMusic': battle | off (an old 'adventure' plays battle)
   let menuMus = null, inMenu = false;
-  const menuChoice = () => store.get('menuMusic', 'battle');
+  const menuChoice = () => store.get('menuMusic', 'battle') === 'off' ? 'off' : 'battle';
   function startMenuMusic() {
     inMenu = true; if (music) music.pause();
     const f = files['menu_music_' + menuChoice()];
@@ -3412,7 +3421,7 @@ function showHelp() {
   ${factionHelpHTML()}</p>
   <p><b>Nightmare:</b> the hardest computer opponents come from the Nightmare - a dark corner of the universe where the dice obey them. They roll <b>an extra die every round</b> (a player die in every respect, wrapped in violet mist).</p>
   <p><b>Points & progress:</b> Every game you win against the computer earns points – more for harder opponents, for finishing in few rounds and for keeping many ships alive. Points raise your rank (Cadet → … → Master of the Hexpanse). Beat an opponent to unlock the next difficulty of its faction; beat a faction's Hard opponent to play that faction yourself, and three times to wake its Nightmare opponent. Backgrounds, music and medals are unlocked by challenges – see <b>🏅 Achievements</b> in the main menu. Player vs Player and games with cheats give no points. <b>Unlock everything</b> (main menu) opens all content but pauses the points system.</p>
-  <p><b>Online 1v1:</b> choose <b>Online 1v1</b> in the main menu. <b>Play a friend</b>: open a lobby and send the 5-letter code (or the invite link); a Battle Clock is optional. <b>Ranked</b>: play a random opponent – the result changes your <b>Elo rating</b>. <b>Battle Clock</b>: 15 minutes thinking time per player and at most 30 seconds per move. If a move takes longer, that die is lost; if your thinking time runs out, your Commander explodes and you lose. The server rolls all dice. If you lose the connection you have 90 seconds to come back; leaving or running out of time loses the game. Say hello with <b>Emote (E)</b> (one emote every 8 seconds).</p>
+  <p><b>Online 1v1:</b> choose <b>Online 1v1</b> in the main menu. <b>Play a friend</b>: open a lobby and send the 5-letter code (or the invite link); a Battle Clock is optional. <b>Ranked</b>: play a random opponent – the result changes your <b>Elo rating</b>. <b>Battle Clock</b>: 15 minutes thinking time per player – there is no limit per move, but if your thinking time runs out, your Commander explodes and you lose. A game therefore lasts at most about 30 minutes. The server rolls all dice. If you lose the connection you have 90 seconds to come back; leaving or running out of time loses the game. Say hello with <b>Emote (E)</b> (one emote every 8 seconds).</p>
   <p><b>Battle Clock offline:</b> you can also switch the Battle Clock on for <b>vs Computer</b> (only your time runs – all points of the game ×1.2) and for the <b>Local duel</b> (both players). It pauses while a window is open.</p>
   <p class="credit">heXpansion was designed as a board game by <b>Lobito</b> in 2022. · <a href="${privacyURL()}" target="_blank" rel="noopener">Privacy policy</a></p></div>
   <div class="btns"><button class="btn" data-close data-primary>Close (H)</button></div>`, null, 'help');
@@ -3666,7 +3675,7 @@ function rangeText(r) { return r === -1 ? 'range = die value' : `range ${r}`; }
 function shipRow(t) { return CFG.shipRows.find(r => String(r.type).toUpperCase() === t) || {}; }
 const SPECIAL_DESC = { target_fire: 'Destroy an enemy ship in an adjacent hex.', energy_modulation: 'Activate up to two adjacent allied ships; they execute their lesser movement action.',
   phase_jump: 'Teleport to any hex adjacent to another allied ship.', heavy_railgun: 'Shoot in a straight line until an enemy ship, the sun, a planet or the edge is hit. Roll the D8/D12/D20 ≥ distance to destroy the enemy.',
-  assembly: 'Only on a planet: spawn a new Fighter in an empty adjacent hex (max. 10 Fighters).' };
+  assembly: 'Only while the Commander stands on a planet: build a new Fighter in an empty hex next to any planet held by one of your ships (max. 10 Fighters).' };
 function specialDesc(t, owner) {
   if (t === 'C' && G && owner != null) return factionSpecial(G.players[owner].race).desc;
   const row = shipRow(t); return row.description || SPECIAL_DESC[G ? G.rules.types[t].special : ''] || ''; }
@@ -3835,7 +3844,7 @@ function contextHTML(mi) {
     const sp = mi.s.type === 'C' ? HX.commanderSpecial(G.st, G.rules, mi.s.owner).kind : T.special;
     if (sp === 'target_fire') hint = 'Choose an adjacent enemy (<kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd> or click).';
     else if (sp === 'phase_jump') hint = 'Choose a hex next to one of your other ships to teleport there.';
-    else if (sp === 'assembly') hint = 'Choose an empty hex next to the Commander to spawn a Fighter.';
+    else if (sp === 'assembly') hint = 'Choose an empty hex next to one of your planets to build a Fighter.';
     else if (sp === 'tractor_beam') hint = `Choose a ship on a straight line (orange) - it is pulled up to ${mi.d.value} hex${mi.d.value === 1 ? '' : 'es'} towards the Commander. Point at it to see where it lands.`;
     else if (sp === 'poison') hint = `Choose an own ship within ${3 * mi.d.value} hexes (green) - it gets a permanent poison token.`;
     else if (sp === 'drift') hint = `Choose an own ship within ${2 * mi.d.value} hexes (cyan) - it drifts until it swaps places with another drifting ship (as its movement).`;
@@ -3865,9 +3874,9 @@ function beginHuman() {
 // ---- Battle Clock in local games: vs Computer (only the human has a clock) and Local duel (both players).
 // Open windows and a hidden tab pause it; animations do not count (the clock stops when a move is executed).
 const CLOCK_NAME = 'Battle Clock';
-const PVC_CLOCK_BASE = () => +S('pvc_clock_base_minutes', 15) * 60000, PVC_CLOCK_MOVE = () => +S('pvc_clock_move_seconds', 30) * 1000;
+const PVC_CLOCK_BASE = () => +S('pvc_clock_base_minutes', 15) * 60000, PVC_CLOCK_MOVE = () => +S('pvc_clock_move_seconds', 0) * 1000; // 0 = no limit per move
 const CLOCK_KEY = mode => mode === 'pvp' ? 'pvpClock' : 'pvcClock';
-function clockSpec(base, mv) { return `${Math.round(base / 60000)} min, ${Math.round(mv / 1000)} s per move`; }
+function clockSpec(base, mv) { return `${Math.round(base / 60000)} min per player` + (mv ? `, ${Math.round(mv / 1000)} s per move` : ''); }
 function newLocalClock(mode) { const b = PVC_CLOCK_BASE(); return { left: [b, b], has: mode === 'pvp' ? [true, true] : [true, false], mv: PVC_CLOCK_MOVE(), running: -1, since: 0, mvSince: 0, mvKey: '' }; }
 function lclkStart(owner, key) {
   const c = G && G.clock; if (!c || G.over || !c.has[owner]) return;
@@ -3878,7 +3887,7 @@ function lclkStart(owner, key) {
 }
 function lclkStop() { const c = G && G.clock; if (!c || c.running < 0) return; c.left[c.running] = Math.max(0, c.left[c.running] - (Date.now() - c.since)); c.running = -1; }
 function lclkLeft(i) { const c = G.clock; return Math.max(0, c.left[i] - (c.running === i && !G.over ? Date.now() - c.since : 0)); }
-function lclkMove(i) { const c = G.clock; return c.running === i && !G.over ? Math.max(0, Math.min(c.mv - (Date.now() - c.mvSince), lclkLeft(i))) : null; }
+function lclkMove(i) { const c = G.clock; return c.mv > 0 && c.running === i && !G.over ? Math.max(0, Math.min(c.mv - (Date.now() - c.mvSince), lclkLeft(i))) : null; }
 function localClockHTML(i) {
   const ms = lclkLeft(i), c = G.clock;
   return `<span class="clk ${c.running === i && !G.over ? 'run' : ''} ${ms < 60000 ? 'low' : ''}" data-lclk="${i}" title="Thinking time left">⏱ ${fmtClock(ms)}</span><span class="mv" data-lmv="${i}" title="Time for this move - then the die is lost"></span>`;
@@ -3891,7 +3900,7 @@ setInterval(() => {
   document.querySelectorAll('[data-lclk]').forEach(el => { const i = +el.dataset.lclk, ms = lclkLeft(i); el.textContent = '⏱ ' + fmtClock(ms); el.classList.toggle('low', ms < 60000); el.classList.toggle('run', c.running === i); });
   document.querySelectorAll('[data-lmv]').forEach(el => { const ms = lclkMove(+el.dataset.lmv); el.textContent = ms == null ? '' : 'move ' + Math.ceil(ms / 1000) + ' s'; el.classList.toggle('low', ms != null && ms < 6000); });
   if (c.running < 0 || G.busy) return;
-  if (lclkLeft(c.running) <= 0) lclkOutOfTime(c.running); else if (lclkMove(c.running) <= 0) lclkMoveLost();
+  if (lclkLeft(c.running) <= 0) lclkOutOfTime(c.running); else if (c.mv > 0 && lclkMove(c.running) <= 0) lclkMoveLost();
 }, 250);
 async function lclkMoveLost() {
   const st = G.st, tok = G.token, g = HX.currentGroup(st); if (!g.length) return;
@@ -4975,14 +4984,17 @@ function medalNote(title, sub) {
   el.innerHTML = `<b>${esc(title)}</b><span>${esc(sub)}</span>`; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   AUDIO.play('planet'); clearTimeout(medalNote.t); medalNote.t = setTimeout(() => el.classList.remove('show'), 3000);
 }
-let medalFlushing = false;
-function flushMedals() {
-  if (medalFlushing || !HXP.pendingCount() || overlayOpen() || (G && !G.over && !G.replay)) return;
+let medalFlushing = false, medalCalm = 0;
+function flushMedals(fromTimer) {
+  // wait until no window has been open for a moment, so the card never cuts into a flow of windows (e.g. logout -> login)
+  if (overlayOpen()) { medalCalm = 0; return; }
+  if (fromTimer === true && ++medalCalm < 3) return;
+  if (medalFlushing || !HXP.pendingCount() || (G && !G.over && !G.replay)) return;
   if (!$('menu').classList.contains('hidden') && document.body.classList.contains('msheet')) return;
   medalFlushing = true;
   HXP.takeShow().then(rows => { if (!rows.length) { medalFlushing = false; return; } showRewards({ unlocks: rows }, '', () => { medalFlushing = false; }); });
 }
-setInterval(flushMedals, 800);
+setInterval(() => flushMedals(true), 800);
 function renderMedalCount() {
   const b = $('btnAch'); if (!b) return; const n = HXP.newMedalCount();
   let c = b.querySelector('.newc'); if (!n) { if (c) c.remove(); return; }
@@ -6034,7 +6046,7 @@ function renderOnline() {
     html = `<h2>Play a friend</h2><div class="on-sub">Send this code to your friend:</div>
       <div class="on-code" id="onCodeBig">${esc(NET.lobby.code)}</div>
       <div class="btns" style="justify-content:center"><button class="btn" id="onCopy">📋 Copy code</button><button class="btn" id="onLink">🔗 Copy invite link</button></div>
-      <div class="on-wait"><span class="spin"></span>Waiting for your friend… ${NET.lobby.clock ? '· ⏱ Battle Clock 15 min, 30 s per move' : '· no time limit'}</div>
+      <div class="on-wait"><span class="spin"></span>Waiting for your friend… ${NET.lobby.clock ? '· ⏱ Battle Clock 15 min per player' : '· no time limit'}</div>
       <div class="btns"><button class="btn" id="onCancel">Cancel</button></div>`;
     box.innerHTML = html + err;
     const copy = (t, b) => { try { navigator.clipboard.writeText(t); b.textContent = '✓ Copied'; } catch (e) { /* ignore */ } };
@@ -6045,7 +6057,7 @@ function renderOnline() {
   if (NET.queued) {
     const secs = Math.floor((Date.now() - NET.queued) / 1000);
     box.innerHTML = `<h2>Ranked</h2><div class="on-wait big"><span class="spin"></span>Searching for an opponent… <b id="onSecs">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b></div>
-      <div class="on-sub">Elo ${fmt(me ? me.rating : 1200)} · ⏱ 15 min, 30 s per move</div><div class="btns"><button class="btn" id="onCancel" data-primary>Cancel</button></div>${err}`;
+      <div class="on-sub">Elo ${fmt(me ? me.rating : 1200)} · ⏱ Battle Clock 15 min per player</div><div class="btns"><button class="btn" id="onCancel" data-primary>Cancel</button></div>${err}`;
     $('onCancel').onclick = () => { netSend({ t: 'unqueue' }); NET.queued = 0; renderOnline(); };
     clearTimeout(NET.qTimer); NET.qTimer = setTimeout(renderOnline, 1000);
     return;
@@ -6053,10 +6065,10 @@ function renderOnline() {
   const join = new URLSearchParams(location.search).get('join') || '';
   box.innerHTML = `<h2>Online 1v1</h2><div class="on-status">${st}</div>
     <div class="on-grid">
-      <div class="on-card"><h3>🏆 Ranked</h3><p>Play against a random opponent. Battle Clock: 15 minutes per player and 30 seconds per move – too slow and the die is lost. Wins and losses change your Elo rating.</p>
+      <div class="on-card"><h3>🏆 Ranked</h3><p>Play against a random opponent. Battle Clock: 15 minutes thinking time per player – run out and you lose. Wins and losses change your Elo rating.</p>
         <button class="btn primary" id="onRanked" ${ok ? '' : 'disabled'}>Find opponent</button></div>
       <div class="on-card"><h3>🤝 Play a friend</h3><p>Open a lobby and send the code to a friend. Friendly games don't change the Elo rating.</p>
-        <label class="toggle"><input type="checkbox" id="onClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min, 30 s per move)</label>
+        <label class="toggle"><input type="checkbox" id="onClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min per player)</label>
         <button class="btn" id="onCreate" ${ok ? '' : 'disabled'}>Create lobby</button>
         <div class="on-join"><input type="text" id="onCode" maxlength="5" placeholder="CODE" value="${esc(join.toUpperCase().slice(0, 5))}" autocomplete="off" spellcheck="false"><button class="btn ${join ? 'primary' : ''}" id="onJoin" ${ok ? '' : 'disabled'}>Join</button></div></div>
     </div>
@@ -6116,7 +6128,7 @@ function startOnlineGame(m) {
   resize();
   AUDIO.startMusic();
   const me = players[m.seat], op = players[1 - m.seat];
-  log(`<b>Online ${m.ranked ? 'ranked game' : 'game with a friend'}</b> · ${m.clock ? `⏱ ${Math.round(m.clock.base / 60000)} min per player, ${Math.round(m.clock.move / 1000)} s per move` : 'no time limit'}`, 'r');
+  log(`<b>Online ${m.ranked ? 'ranked game' : 'game with a friend'}</b> · ${m.clock ? `⏱ ${Math.round(m.clock.base / 60000)} min per player` + (m.clock.move ? `, ${Math.round(m.clock.move / 1000)} s per move` : '') : 'no time limit'}`, 'r');
   log(`<b style="color:${me.color}">${esc(me.name)}</b> (Elo ${fmt(me.rating)}) vs <b style="color:${op.color}">${esc(op.name)}</b> (Elo ${fmt(op.rating)})`);
   if (fresh) { const ini = 1 - st.initiative; log(`<b style="color:${players[ini].color}">${esc(players[ini].name)}</b> has the initiative in round 1.`); } // newGame stores it pre-flipped
   else log('Game resumed.');
@@ -6141,7 +6153,7 @@ function onlinePump() {
   if (m.t === 'skip') return onlineApplySkip(m);
   execute(Object.assign({}, m.action, { _net: 1, _roll: m.roll }));
 }
-// 30 s per move ran out: this die is lost
+// a per-move limit ran out (only if the server sets HX_CLOCK_MOVE): this die is lost
 async function onlineApplySkip(m) {
   const st = G.st, tok = G.token, d = st.queue[m.die]; if (!d) return;
   G.busy = true; G.sel = null;
@@ -6217,7 +6229,7 @@ function clockLeft(i) {
   return Math.max(0, ms);
 }
 function moveLeft(i) {
-  const c = G && G.online && G.online.clocks; if (!c || c.running !== i || G.over) return null;
+  const c = G && G.online && G.online.clocks; if (!c || !c.move || c.running !== i || G.over) return null;
   const elapsed = Math.max(0, Date.now() - G.online.recv - (c.allow || 0));
   return Math.max(0, Math.min(c.mv - elapsed, clockLeft(i)));
 }
@@ -6568,7 +6580,7 @@ function renderOnlineSide() {
   const h = MENU_NET.health; const st = h ? `<span class="live">Online</span> · ${h.players} player${h.players === 1 ? '' : 's'} · ${h.games} game${h.games === 1 ? '' : 's'} running` : 'Online';
   if (MENU.online === 'friends') {
     box.innerHTML = `<h3>${st}</h3><div class="mbox">Open a lobby and send the code or the invite link to a friend – or join your friend's lobby with the code. Friendly games don't change the Elo.</div>
-      <label class="toggle"><input type="checkbox" id="mClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min, 30 s per move)</label>
+      <label class="toggle"><input type="checkbox" id="mClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min per player)</label>
       <div class="mjoin"><input type="text" id="mCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false"><button class="btn" id="mJoin">Join</button></div>`;
     $('mClock').onchange = e => store.set('onlineClock', e.target.checked);
     $('mCode').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
@@ -6578,7 +6590,7 @@ function renderOnlineSide() {
     const elo = P.elo && P.elo.rating != null ? P.elo.rating : null; const t = elo != null ? titleLine('elo', elo) : null; const td = onlineTodayStats();
     const rk = MENU_NET.ranks && MENU_NET.ranks.elo;
     box.innerHTML = `<h3>${st}</h3><div class="m-elo"><b>${elo != null ? fmt(elo) : '—'}</b><span>${t ? esc(t.name) : 'no ranked games yet'}${rk && rk.me ? ` · #${rk.me.rank} of ${rk.total}` : ''}</span></div>
-      <div class="mbox">Compete against a random player with a similar Elo. Battle Clock: 15 min, 30 s per move.</div>
+      <div class="mbox">Compete against a random player with a similar Elo. Battle Clock: 15 min per player.</div>
       ${td.w + td.l ? `<div class="m-today">Today: <b>${td.w} W</b> · <b>${td.l} L</b> · <b>+${fmt(td.pts)}</b> points</div>` : ''}`;
   }
 }
@@ -6707,7 +6719,7 @@ function initSheetGestures() {
 
 // ------------------------------------------------------------------ feedback to the developer (stored on the server,
 // the developer gets an e-mail). Optional e-mail address for questions back.
-const HX_BUILD = '2026-12-10 15:09';
+const HX_BUILD = '2026-12-11 15:03';
 const privacyURL = () => 'privacy.html';
 function showFeedback() {
   if (!apiBase()) { overlay('<h2>Feedback</h2><div>Feedback needs the online server, which is not available in this version.</div><div class="btns"><button class="btn" data-close data-primary>OK</button></div>', null, 'feedback'); return; }
