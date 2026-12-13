@@ -1,6 +1,6 @@
 // Hedgehog Hill service worker - caches the game for offline play. Version changes with every build.
 // Two games share this site (heXpansion at the root, Hedgehog Hill in /hedgehoghill/): every worker only touches its own caches.
-const PREFIX = 'hedgehoghill-', CACHE = PREFIX + '6a2324a3d2';
+const PREFIX = 'hedgehoghill-', CACHE = PREFIX + '5e70bec2f9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
