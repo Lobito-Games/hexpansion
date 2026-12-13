@@ -862,6 +862,9 @@ body.mobile .switch-game { padding: 5px 9px; font-size: 12px; } body.mobile .swi
 .other-online { color: inherit; opacity: .75; text-decoration: none; white-space: nowrap; }
 .other-online:hover { opacity: 1; text-decoration: underline; }
 .other-n { opacity: .7; font-size: .9em; }
+/* friends-only online (Hedgehog Hill): no accounts/feedback, but the privacy policy stays reachable */
+body.nonet.netlite .srow.priv-row { display: flex !important; }
+.on-grid.one { grid-template-columns: 1fr; max-width: 460px; margin-left: auto; margin-right: auto; }
 </style>
 </head>
 <body>
@@ -920,7 +923,7 @@ body.mobile .switch-game { padding: 5px 9px; font-size: 12px; } body.mobile .swi
         <div class="srow"><span>Ships overview<small>all ship types and abilities</small></span><button class="btn" id="btnChart">Open (S)</button></div>
         <div class="srow"><span>Tutorial<small>a short guided game</small></span><button class="btn tut" id="btnTut">🎓 Start (T)</button></div>
         <div class="srow net-only"><span>Feedback<small>bugs, ideas, balance – straight to the developer</small></span><button class="btn" id="btnFeedback">💬 Write (F)</button></div>
-        <div class="srow net-only"><span>Privacy<small>what is stored and why</small></span><a class="btn" id="lnkPrivacy" href="privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></div></div>
+        <div class="srow net-only priv-row"><span>Privacy<small>what is stored and why</small></span><a class="btn" id="lnkPrivacy" href="privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></div></div>
       <div class="set-card"><h3>Game files</h3>
         <div class="srow desk-only"><span>Load game folder…<small id="folderStatus">Using built-in defaults.</small></span><button class="btn" id="btnFolder">Choose</button></div>
         <div class="srow hidden" id="rowLastFolder"><span>Reload last folder</span><button class="btn" id="btnLastFolder">Reload</button></div>
@@ -3293,7 +3296,7 @@ function buildMenu() {
   if (MENU.opp >= CFG.opponents.length || MENU.opp < -1) MENU.opp = 0;
   if (MENU.opp0 >= CFG.opponents.length || MENU.opp0 < -1) MENU.opp0 = -1;
   fixMenuLocks(); renderProfileCard();
-  document.body.classList.toggle('noprog', !prog()); document.body.classList.toggle('onerace', raceList().length < 2); document.body.classList.toggle('nonet', !apiBase());
+  document.body.classList.toggle('noprog', !prog()); document.body.classList.toggle('onerace', raceList().length < 2); document.body.classList.toggle('nonet', !apiBase()); document.body.classList.toggle('netlite', !apiBase() && !!serverBase());
   // logo / background
   $('logoBox').innerHTML = IMG.logo ? `<img class="logo-img" src="${IMG.logo.src}">` : '<div class="logo">HE<span class="x">X</span>PANSION</div>';
   // 🔄 the other game (heXpansion <-> Hedgehog Hill): settings switch_game_name / switch_game_url (online) / switch_game_file (PC folder)
@@ -6194,7 +6197,13 @@ window.__hxNet = NET;
 
 // the game server also serves the game: a page from there talks to its own server;
 // elsewhere (GitHub Pages, a file on the PC) the address comes from settings.csv (online_server)
+// settings.csv online_features: 1 = everything (heXpansion) · friends = only "Online with friends" (lobby code) - no ranked,
+// Elo, leaderboard, accounts or feedback (Hedgehog Hill, made for children) · 0 = no online features at all
+function netMode() { const v = String(S('online_features', '1')).trim().toLowerCase(); return v === '0' ? 'off' : v === 'friends' ? 'friends' : 'all'; }
+function netOff() { return netMode() === 'off'; }
+function friendsOnly() { return netMode() === 'friends'; }
 function onlineURL() {
+  if (netOff()) return '';
   if (/^https?:$/.test(location.protocol) && !/github\.io$/i.test(location.hostname)) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   return String(S('online_server', '') || '').trim();
 }
@@ -6287,7 +6296,8 @@ function showOnline() {
 function renderOnline() {
   const box = $('onBox'); if (!box || !NET.view) return;
   const me = NET.me;
-  const st = NET.status === 'online' && me ? `<span class="on-dot ok"></span>Online · Elo <b>${fmt(me.rating)}</b>${me.games ? ` · ${me.wins} W / ${me.draws} D / ${me.losses} L` : ' · no ranked games yet'}`
+  const st = NET.status === 'online' && me && friendsOnly() ? '<span class="on-dot ok"></span>Online'
+    : NET.status === 'online' && me ? `<span class="on-dot ok"></span>Online · Elo <b>${fmt(me.rating)}</b>${me.games ? ` · ${me.wins} W / ${me.draws} D / ${me.losses} L` : ' · no ranked games yet'}`
     : NET.status === 'nourl' ? '<span class="on-dot bad"></span>Online play is not available in this version yet.'
     : NET.status === 'reconnecting' || NET.status === 'connecting' ? '<span class="on-dot"></span>Connecting…' : '<span class="on-dot bad"></span>Offline – server not reachable';
   const err = NET.err ? `<div class="status on-err">${esc(NET.err)}</div>` : '';
@@ -6319,7 +6329,7 @@ function renderOnline() {
     <div class="on-grid">
       <div class="on-card"><h3>🏆 Ranked</h3><p>Play against a random opponent. Battle Clock: 15 minutes thinking time per player – run out and you lose. Wins and losses change your Elo rating.</p>
         <button class="btn primary" id="onRanked" ${ok ? '' : 'disabled'}>Find opponent</button></div>
-      <div class="on-card"><h3>🤝 Play a friend</h3><p>Open a lobby and send the code to a friend. Friendly games don't change the Elo rating.</p>
+      <div class="on-card"><h3>🤝 Play a friend</h3><p>Open a lobby and send the code to a friend.${friendsOnly() ? '' : " Friendly games don't change the Elo rating."}</p>
         <label class="toggle"><input type="checkbox" id="onClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min per player)</label>
         <button class="btn" id="onCreate" ${ok ? '' : 'disabled'}>Create lobby</button>
         <div class="on-join"><input type="text" id="onCode" maxlength="5" placeholder="CODE" value="${esc(join.toUpperCase().slice(0, 5))}" autocomplete="off" spellcheck="false"><button class="btn ${join ? 'primary' : ''}" id="onJoin" ${ok ? '' : 'disabled'}>Join</button></div></div>
@@ -6327,10 +6337,11 @@ function renderOnline() {
     <div class="on-note">You play as <b>${esc(onlineProfile().name)}</b> with your faction and colour from the main menu. Chat: emotes only.</div>
     ${err}<div class="btns"><button class="btn" data-close>Close (Esc)</button><button class="btn" id="onLb">🏆 Leaderboard</button>${NET.status !== 'online' && NET.status !== 'connecting' ? '<button class="btn" id="onRetry">Retry</button>' : ''}</div>`;
   $('overlay').querySelectorAll('[data-close]').forEach(b => b.onclick = closeOverlay);
-  $('onLb').onclick = () => showLeaderboard('elo');
+  if (friendsOnly()) { const rc = $('onRanked').closest('.on-card'); if (rc) rc.remove(); $('onLb').remove(); $('overlay').querySelector('.on-grid').classList.add('one'); }
+  else $('onLb').onclick = () => showLeaderboard('elo');
   if ($('onRetry')) $('onRetry').onclick = () => { NET.err = ''; netConnect(); };
   $('onClock').onchange = e => store.set('onlineClock', e.target.checked);
-  $('onRanked').onclick = () => { NET.err = ''; netSend(Object.assign({ t: 'profile' }, onlineProfile())); netSend({ t: 'queue' }); };
+  if ($('onRanked')) $('onRanked').onclick = () => { NET.err = ''; netSend(Object.assign({ t: 'profile' }, onlineProfile())); netSend({ t: 'queue' }); };
   $('onCreate').onclick = () => { NET.err = ''; netSend(Object.assign({ t: 'profile' }, onlineProfile())); netSend({ t: 'lobby_create', clock: $('onClock').checked }); };
   const doJoin = () => { const c = $('onCode').value.trim().toUpperCase(); if (c.length < 5) { NET.err = 'Please enter the 5-letter code.'; renderOnline(); return; } NET.err = ''; netSend(Object.assign({ t: 'profile' }, onlineProfile())); netSend({ t: 'lobby_join', code: c }); };
   $('onJoin').onclick = doJoin;
@@ -6381,7 +6392,8 @@ function startOnlineGame(m) {
   AUDIO.startMusic();
   const me = players[m.seat], op = players[1 - m.seat];
   log(`<b>Online ${m.ranked ? 'ranked game' : 'game with a friend'}</b> · ${m.clock ? `⏱ ${Math.round(m.clock.base / 60000)} min per player` + (m.clock.move ? `, ${Math.round(m.clock.move / 1000)} s per move` : '') : 'no time limit'}`, 'r');
-  log(`<b style="color:${me.color}">${esc(me.name)}</b> (Elo ${fmt(me.rating)}) vs <b style="color:${op.color}">${esc(op.name)}</b> (Elo ${fmt(op.rating)})`);
+  const eloOf = p => friendsOnly() ? '' : ` (Elo ${fmt(p.rating)})`;
+  log(`<b style="color:${me.color}">${esc(me.name)}</b>${eloOf(me)} vs <b style="color:${op.color}">${esc(op.name)}</b>${eloOf(op)}`);
   if (fresh) { const ini = 1 - st.initiative; log(`<b style="color:${players[ini].color}">${esc(players[ini].name)}</b> has the initiative in round 1.`); } // newGame stores it pre-flipped
   else log('Game resumed.');
   pushFrame('start');
@@ -6490,7 +6502,7 @@ function onlinePlayerExtra(i) {
   const o = G.online; let h = '';
   const ms = clockLeft(i);
   if (ms != null) h += `<span class="clk ${o.clocks.running === i && !G.over ? 'run' : ''} ${ms < 60000 ? 'low' : ''}" data-clk="${i}" title="Thinking time left">⏱ ${fmtClock(ms)}</span><span class="mv" data-mv="${i}" title="Time for this move - then the die is lost"></span>`;
-  h += `<span class="elo">Elo ${fmt(G.players[i].rating)}</span>`;
+  if (!friendsOnly()) h += `<span class="elo">Elo ${fmt(G.players[i].rating)}</span>`;
   if (i === o.seat ? o.offline : !o.connected[i]) h += '<span class="off">⚠ offline</span>';
   return h;
 }
@@ -6543,7 +6555,11 @@ const SYNC = { dirty: false, timer: null, busy: false, status: '' };
 function acct() { return store.get('account', null); }
 function setAcct(a) { store.set('account', a); }
 function transferMax() { return +S('account_transfer_max_points', 4999); }
-function apiBase() {
+// server address for accounts, leaderboard and feedback ('' when the game has none of these)
+function apiBase() { return friendsOnly() ? '' : serverBase(); }
+// server address for online play (also used in the friends-only mode)
+function serverBase() {
+  if (netOff()) return '';
   if (/^https?:$/.test(location.protocol) && !/github\.io$/i.test(location.hostname)) return location.origin;
   const u = onlineURL(); return u ? u.replace(/^ws/, 'http').replace(/\/ws$/, '') : '';
 }
@@ -6566,6 +6582,7 @@ function AccountStore() {
 function scheduleSync(ms) { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncNow, ms == null ? 1200 : ms); }
 async function syncNow() {
   const a = acct(); if (!a || SYNC.busy || !SYNC.dirty) return;
+  if (!apiBase()) return;   // offline game: changes stay marked (acctDirty) and are sent by the next game that is online
   SYNC.busy = true; SYNC.dirty = false;
   const prof = Object.assign({}, HXP.get()); delete prof._draft;
   const r = await apiCall('PUT', '/api/profile', { baseRev: a.rev || 0, profile: prof }, a.token);
@@ -6605,6 +6622,8 @@ async function accountBoot() {
     if (!dirty || !localStorage.getItem(ACCT_CACHE)) { if (r.b.profile) localStorage.setItem(ACCT_CACHE, JSON.stringify(r.b.profile)); a.rev = r.b.rev; setAcct(a); }
   }
   await HXP.load(AccountStore());
+  // progress made while offline (or in Hedgehog Hill, which has no online features) is sent now
+  if (store.get('acctDirty', false) && apiBase()) { SYNC.dirty = true; scheduleSync(1500); }
 }
 async function accountStart(r, freshName) {
   setAcct({ username: r.b.username, token: r.b.token, rev: r.b.rev || 0 });
@@ -6784,7 +6803,8 @@ const MODE_TILES_ALL = [
 ];
 // the online tiles only exist when an online server is configured (settings.csv online_server)
 let MODE_TILES = MODE_TILES_ALL;
-function modeTiles() { MODE_TILES = MODE_TILES_ALL.filter(x => x.mode !== 'online' || apiBase()); return MODE_TILES; }
+function modeTiles() {
+  if (friendsOnly() && MENU.online !== 'friends') MENU.online = 'friends'; MODE_TILES = MODE_TILES_ALL.filter(x => x.mode !== 'online' || (serverBase() && (x.online !== 'ranked' || !friendsOnly()))); return MODE_TILES; }
 const svgURL = svg => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 const MENU_NET = { health: null, healthAt: 0, ranks: null, ranksAt: 0 };
 // players of this game / of the other game (both games share one server; older servers have no byGame)
@@ -6808,7 +6828,7 @@ function renderModeTiles() {
   const unl = unlockedOppIdxs().length;
   const tag = t => t.id === 'pvc' ? `${unl} of ${CFG.opponents.length} unlocked` : t.id === 'ranked' && MENU_NET.health ? `<span class="live">${onlineCounts().players} online</span>${onlineCounts().other != null && otherGameLink() ? ` <span class="other-n">(${onlineCounts().other} in ${esc(otherGameLink().name)})</span>` : ''}` : '';
   $('modeSeg').innerHTML = modeTiles().map(t => {
-    const img = IMG['tile_' + t.id]; const off = t.mode === 'online' && !apiBase();
+    const img = IMG['tile_' + t.id]; const off = t.mode === 'online' && !serverBase();
     return `<button class="tile ${t.small ? 'small' : ''} ${tileSelected(t) ? 'on sel' : ''} ${off ? 'off' : ''}" data-mode="${t.mode}" ${t.online ? `data-online="${t.online}"` : ''} data-tile="${t.id}">
       ${img ? `<span class="art" style="background-image:url('${img.src}')"></span>` : ''}
       ${tag(t) ? `<span class="ttag">${tag(t)}</span>` : ''}${t.key ? `<span class="tkey">${t.key}</span>` : ''}
@@ -6857,10 +6877,10 @@ function onlineTodayStats() {
 }
 function renderOnlineSide() {
   const box = $('onlineSection'); const P = HXP.get();
-  if (!apiBase()) { box.innerHTML = '<h3>Online</h3><div class="mbox">Online play is not available in this version.</div>'; return; }
+  if (!serverBase()) { box.innerHTML = '<h3>Online</h3><div class="mbox">Online play is not available in this version.</div>'; return; }
   const h = onlineCounts(); const st = h ? `<span class="live">Online</span> · ${h.players} player${h.players === 1 ? '' : 's'}${otherOnlineHTML(h)} · ${h.games} game${h.games === 1 ? '' : 's'} running` : 'Online';
   if (MENU.online === 'friends') {
-    box.innerHTML = `<h3>${st}</h3><div class="mbox">Open a lobby and send the code or the invite link to a friend – or join your friend's lobby with the code. Friendly games don't change the Elo.</div>
+    box.innerHTML = `<h3>${st}</h3><div class="mbox">Open a lobby and send the code or the invite link to a friend – or join your friend's lobby with the code.${friendsOnly() ? '' : " Friendly games don't change the Elo."}</div>
       <label class="toggle"><input type="checkbox" id="mClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min per player)</label>
       <div class="mjoin"><input type="text" id="mCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false"><button class="btn" id="mJoin">Join</button></div>`;
     $('mClock').onchange = e => store.set('onlineClock', e.target.checked);
@@ -6877,12 +6897,11 @@ function renderOnlineSide() {
 }
 // refresh numbers from the server (players online, own places) - at most every 20 s
 async function refreshMenuNet() {
-  const base = apiBase(); if (!base || G) return;
+  const base = serverBase(); if (!base || G) return;
   const now = Date.now(); if (now - MENU_NET.healthAt < 20000) return; MENU_NET.healthAt = now;
   try {
-    const [h, e, p] = await Promise.all([fetch(base + '/api/health', { cache: 'no-store' }).then(r => r.json()),
-      fetch(base + '/api/leaderboard?kind=elo', { headers: { Authorization: 'Bearer ' + onlineToken() }, cache: 'no-store' }).then(r => r.json()),
-      fetch(base + '/api/leaderboard?kind=points', { headers: { Authorization: 'Bearer ' + onlineToken() }, cache: 'no-store' }).then(r => r.json())]);
+    const lb = kind => apiBase() ? fetch(base + '/api/leaderboard?kind=' + kind, { headers: { Authorization: 'Bearer ' + onlineToken() }, cache: 'no-store' }).then(r => r.json()) : null;
+    const [h, e, p] = await Promise.all([fetch(base + '/api/health', { cache: 'no-store' }).then(r => r.json()), lb('elo'), lb('points')]);
     MENU_NET.health = h; MENU_NET.ranks = { elo: e, points: p };
     if (!G && !$('menu').classList.contains('hidden')) { renderModeTiles(); renderProfileCard(); if (MENU.mode === 'online') renderOnlineSide(); }
   } catch (err) { /* offline: no numbers */ }
@@ -7000,7 +7019,7 @@ function initSheetGestures() {
 
 // ------------------------------------------------------------------ feedback to the developer (stored on the server,
 // the developer gets an e-mail). Optional e-mail address for questions back.
-const HX_BUILD = '2026-12-13 11:07';
+const HX_BUILD = '2026-12-13 13:08';
 const privacyURL = () => 'privacy.html';
 function showFeedback() {
   if (!apiBase()) return; // Hedgehog Hill offline: no feedback server
@@ -7013,7 +7032,7 @@ function showFeedback() {
     <textarea id="fbText" class="fb-text" maxlength="2000" placeholder="What happened? What would you like to see?">${esc(draft.text || '')}</textarea>
     <div class="fb-count"><span id="fbCount">0</span> / 2000</div>
     <label class="fb-mail">E-mail for questions back <small>(optional)</small><input id="fbEmail" type="email" maxlength="200" placeholder="you@example.com" value="${esc(draft.email || '')}"></label>
-    <div class="fb-note">Sent with: ${a ? `your username <b>${esc(a.username)}</b>, ` : ''}game version, PC/phone, screen size and the last game mode. No IP address is stored. <a href="${privacyURL()}" target="_blank" rel="noopener">Privacy policy</a></div>
+    <div class="fb-note">Sent with: ${a ? `your username <b>${esc(a.username)}</b>, ` : ''}which game and its version, PC/phone, screen size and the last game mode. No IP address is stored. <a href="${privacyURL()}" target="_blank" rel="noopener">Privacy policy</a></div>
     <div class="status" id="fbMsg"></div>
     <div class="btns"><button class="btn" id="fbSend" data-primary>Send</button><button class="btn" data-close>Cancel</button></div>`, null, 'feedback');
   let cat = draft.cat || 'bug';
@@ -7031,7 +7050,7 @@ function showFeedback() {
     if (text.length < 3) { msg.textContent = 'Please write a few words.'; msg.className = 'status err'; return; }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'That e-mail address does not look right.'; msg.className = 'status err'; return; }
     btn.disabled = true; msg.textContent = 'Sending…'; msg.className = 'status';
-    const meta = { version: HX_BUILD, device: document.body.classList.contains('mobile') ? 'phone' : 'pc', screen: innerWidth + 'x' + innerHeight, mode: !G ? 'menu' : G.tut ? 'tutorial' : G.online ? 'online' : G.replay ? 'replay' : G.pvc ? 'pvc' : 'other' };
+    const meta = { game: String(S('game_id', 'hexpansion')), version: HX_BUILD, device: document.body.classList.contains('mobile') ? 'phone' : 'pc', screen: innerWidth + 'x' + innerHeight, mode: !G ? 'menu' : G.tut ? 'tutorial' : G.online ? 'online' : G.replay ? 'replay' : G.pvc ? 'pvc' : 'other' };
     const r = await apiCall('POST', '/api/feedback', { cat, text, email, name: HXP.get().name, meta }, a && a.token);
     btn.disabled = false;
     if (!$('fbMsg')) return;
