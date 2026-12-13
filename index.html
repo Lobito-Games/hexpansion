@@ -845,19 +845,36 @@ body.mobile .picon.lbic { width: 24px; height: 24px; } body.mobile .lb-who { gap
 #btnAch .newc { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #12172a; }
 .ac-new { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #e5484d; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .5px; vertical-align: 2px; }
 .ac-item.new { box-shadow: inset 0 0 0 1px rgba(255,211,107,.6), 0 0 14px rgba(255,211,107,.18); }
+
+/* helpers for the game variants (Hedgehog Hill theme css is added by build.py) */
+.leaves { display: none; }
+body.noprog #profileCard, body.noprog .prog-only, body.nonet .net-only { display: none !important; }
+body.onerace .races { display: none; }
+.team-show:empty { display: none; }
+
+/* 🔄 switch between heXpansion and Hedgehog Hill (main menu, next to the game name) */
+.mlogo-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.switch-game { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.switch-game.hidden { display: none; }
+.switch-game .sw-ico { font-size: 16px; line-height: 1; }
+body.mobile .switch-game { padding: 5px 9px; font-size: 12px; } body.mobile .switch-game .sw-name { display: none; }
+/* players online in the other game (heXpansion <-> Hedgehog Hill) */
+.other-online { color: inherit; opacity: .75; text-decoration: none; white-space: nowrap; }
+.other-online:hover { opacity: 1; text-decoration: underline; }
+.other-n { opacity: .7; font-size: .9em; }
 </style>
 </head>
 <body>
-<div class="stars" id="stars"></div>
+<div class="stars" id="stars"></div><div class="leaves" id="leaves"></div>
 
 <!-- ============ MENU ============ -->
 <div id="menu" class="nm">
   <div class="mtop">
-    <div class="mlogo"><div id="logoBox"><div class="logo">HE<span class="x">X</span>PANSION</div></div><div class="subtitle">CONQUER THE SOLAR SYSTEM</div></div>
+    <div class="mlogo-row"><div class="mlogo"><div id="logoBox"><div class="logo">HE<span class="x">X</span>PANSION</div></div><div class="subtitle">CONQUER THE SOLAR SYSTEM</div></div><a class="btn switch-game hidden" id="btnSwitchGame" title="Switch to the other game"></a></div>
     <div class="sp"></div>
     <button class="btn mtb" id="btnHelpTop" title="How to play (H)">❔ <span class="t">How to play</span> <kbd>H</kbd></button>
     <button class="btn mtb" id="btnChartTop" title="Ships overview (S)">🚀 <span class="t">Ships</span> <kbd>S</kbd></button>
-    <button class="btn mtb" id="btnFeedbackTop" title="Send feedback (F)">💬 <span class="t">Feedback</span> <kbd>F</kbd></button>
+    <button class="btn mtb net-only" id="btnFeedbackTop" title="Send feedback (F)">💬 <span class="t">Feedback</span> <kbd>F</kbd></button>
     <button class="btn mtb" id="btnSettings" title="Settings (O)">⚙️ <span class="t">Settings</span> <kbd>O</kbd></button>
   </div>
   <div class="mmain">
@@ -882,6 +899,7 @@ body.mobile .picon.lbic { width: 24px; height: 24px; } body.mobile .lb-who { gap
             <label class="toggle" id="rotateToggle"><input type="checkbox" id="rotateBoard"> Turn the board to the active player</label>
             <label class="toggle hidden" id="pvcClockToggle"><input type="checkbox" id="pvcClock"> <span id="pvcClockLbl">Battle Clock</span></label>
           </div>
+          <div class="team-show" id="teamShow"></div>
         </div>
       </div>
       <div class="startRow"><button class="btn primary" id="btnStart">START GAME</button></div>
@@ -901,18 +919,18 @@ body.mobile .picon.lbic { width: 24px; height: 24px; } body.mobile .lb-who { gap
         <div class="srow"><span>How to play<small>rules, factions, medals, online</small></span><button class="btn" id="btnHelp">Open (H)</button></div>
         <div class="srow"><span>Ships overview<small>all ship types and abilities</small></span><button class="btn" id="btnChart">Open (S)</button></div>
         <div class="srow"><span>Tutorial<small>a short guided game</small></span><button class="btn tut" id="btnTut">🎓 Start (T)</button></div>
-        <div class="srow"><span>Feedback<small>bugs, ideas, balance – straight to the developer</small></span><button class="btn" id="btnFeedback">💬 Write (F)</button></div>
-        <div class="srow"><span>Privacy<small>what is stored and why</small></span><a class="btn" id="lnkPrivacy" href="privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></div></div>
+        <div class="srow net-only"><span>Feedback<small>bugs, ideas, balance – straight to the developer</small></span><button class="btn" id="btnFeedback">💬 Write (F)</button></div>
+        <div class="srow net-only"><span>Privacy<small>what is stored and why</small></span><a class="btn" id="lnkPrivacy" href="privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></div></div>
       <div class="set-card"><h3>Game files</h3>
         <div class="srow desk-only"><span>Load game folder…<small id="folderStatus">Using built-in defaults.</small></span><button class="btn" id="btnFolder">Choose</button></div>
         <div class="srow hidden" id="rowLastFolder"><span>Reload last folder</span><button class="btn" id="btnLastFolder">Reload</button></div>
         <div class="srow"><span>Load replay…<small>watch a saved chronicle (.hxreplay.json)</small></span><button class="btn" id="btnReplay">▶ Choose</button></div>
         <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden">
         <input type="file" id="replayInput" accept=".json,application/json" class="hidden"></div>
-      <div class="set-card"><h3>Progress</h3>
+      <div class="set-card prog-only"><h3>Progress</h3>
         <label class="srow toggle" title="All opponents, factions, backgrounds and music - switches the points system off"><span>Unlock everything<small class="warnc">All opponents, factions and looks – points and medals are paused</small></span><input type="checkbox" id="optUnlockAll"></label>
         <div class="srow"><span>Backup<small>export or import your progress</small></span><button class="btn" id="btnSetBackup">Open</button></div></div>
-      <div class="set-card" id="setAccount"><h3>Account</h3><div id="setAccountBody"></div></div>
+      <div class="set-card net-only" id="setAccount"><h3>Account</h3><div id="setAccountBody"></div></div>
     </div>
   </div>
 </div>
@@ -1016,6 +1034,11 @@ online_points_draw;50;Online 1v1: a draw gives this % of the win points (plus th
 online_points_min_rounds;2;Online 1v1: after a resign / timeout / leaving the winner gets points only from this round on (2 = one full round played)
 online_points_daily_wins;5;Online 1v1: rewarded wins per day against the same opponent
 profile_colors;#2b6cb0|#7c3aed|#b91c1c|#0f766e|#a16207|#334155|#be185d|#15803d|#0e7490|#9a3412;Background colours for the profile icon (separated by |)
+theme;space;Look of this game variant: space (heXpansion) or meadow (Hedgehog Hill) - effects and animations
+game_id;hexpansion;Game variant id for the online server (hexpansion or hedgehoghill)
+switch_game_name;Hedgehog Hill;Name on the 🔄 button in the main menu that opens the other game (empty = no button)
+switch_game_url;hedgehoghill/;Address of the other game when this page is online (relative to this page)
+switch_game_file;../hedgehoghill/HedgehogHill.html;Path of the other game when played from the PC folder (relative to this HTML file)
 </script>
 <script type="text/plain" id="csv-ships">type;name;small_values;small_range;large_values;large_range;special;special_name;special_values;area_defence;description
 F;Fighter;1-4;3;5-6;5;target_fire;Target Fire;1-6;0;Destroy an enemy ship in an adjacent hex.
@@ -2221,11 +2244,12 @@ function setDefs(d) {
   DEF.unlocks = (d.unlocks || []).filter(r => r.type && r.key).map(r => ({
     type: String(r.type).trim().toLowerCase(), key: String(r.key).trim().toLowerCase(), name: r.name || '', condition: String(r.condition || 'always').trim() || 'always',
     hint: r.hint || '', file: r.file || '', description: r.description || '', secret: String(r.secret || '').trim() }));
-  DEF.titles = (d.titles || []).filter(r => r.kind && r.title).map(r => ({ kind: String(r.kind).trim().toLowerCase(), min: +r.min || 0, title: r.title, icon: r.icon || '' }))
+  DEF.titles = (d.titles || []).filter(r => r.kind && r.title).map(r => ({ kind: String(r.kind).trim().toLowerCase(), min: +r.min || 0, title: r.title, icon: r.icon || '', id: r.id || '' }))
     .sort((a, b) => a.min - b.min);
   DEF.opponents = (d.opponents || []).map(o => ({ id: o.id, name: o.name, difficulty: String(o.difficulty || '').toLowerCase(), race: String(o.race || '').toLowerCase() }));
   if (d.setting) DEF.setting = d.setting;
 }
+const gameRace = r => !DEF.opponents.length || DEF.opponents.some(o => o.race === r);
 const num = (k, def) => { const v = DEF.setting(k); return v === undefined || v === '' || isNaN(+v) ? def : +v; };
 
 // ------------------------------------------------------------------ conditions
@@ -2240,7 +2264,8 @@ const NUMERIC = {
   lost_by: (s, a) => (s.lostBy || {})[a] || 0, rail_misses: s => s.railMisses || 0, skipped_game: s => s.maxSkipped || 0,
   enemy_planet_trio: s => s.hostTrio || 0, cheats_used: s => s.cheatsUsed || 0,
   uses: (s, a) => (s.uses || {})[a] || 0, feat: (s, a) => (s.feats || {})[a] || 0,
-  hard_races: s => Object.keys(s.hardRaceWins || {}).length, nightmare_races: s => Object.keys(s.nmRaceWins || {}).length,
+  // only factions of this game count (heXpansion and Hedgehog Hill share one profile)
+  hard_races: s => Object.keys(s.hardRaceWins || {}).filter(gameRace).length, nightmare_races: s => Object.keys(s.nmRaceWins || {}).filter(gameRace).length,
   wins_hard_plus: s => (s.winsDiff.hard || 0) + (s.winsDiff.nightmare || 0), losses_diff: (s, a) => (s.lossesDiff || {})[a] || 0, days_played: s => s.daysPlayed || 0,
   beaten_diff: (s, a) => DEF.opponents.filter(o => o.difficulty === a && (s.beaten[o.id] || 0) > 0).length,
   win_survivors: s => s.fewestSurvivorsWin == null ? Infinity : s.fewestSurvivorsWin,
@@ -2354,7 +2379,7 @@ function titleFor(kind, value) {
 // icons the player may choose: rank icons of reached point titles + medals of earned badges (+ all with unlock everything)
 function icons() {
   const out = [];
-  DEF.titles.filter(t => t.kind === 'points' && t.icon).forEach(t => out.push({ id: 'rank:' + slug(t.title), file: t.icon, name: t.title, kind: 'rank', ok: P.unlockAll || P.points >= t.min, need: `Reach ${t.min.toLocaleString('en-US')} points` }));
+  DEF.titles.filter(t => t.kind === 'points' && t.icon).forEach(t => out.push({ id: 'rank:' + slug(t.id || t.title), file: t.icon, name: t.title, kind: 'rank', ok: P.unlockAll || P.points >= t.min, need: `Reach ${t.min.toLocaleString('en-US')} points` }));
   DEF.unlocks.filter(r => r.type === 'icon' && r.file).forEach(r => out.push({ id: 'icon:' + r.key, file: r.file, name: r.name || r.key, kind: 'icon', ok: isUnlocked('icon', r.key), need: r.hint || r.condition }));
   DEF.unlocks.filter(r => (r.type === 'badge' || r.type === 'shame' || r.type === 'fun') && r.file).forEach(r => out.push({ id: r.type + ':' + r.key, file: r.file, name: r.name || r.key, kind: r.type, ok: P.unlockAll || earned(r.type, r.key), need: r.hint || r.condition }));
   return out;
@@ -2747,9 +2772,12 @@ const ABORT = Object.freeze({ hxAbort: true });
 const sleep = ms => { const g = typeof G === 'undefined' ? null : G; return new Promise((r, j) => setTimeout(() => (g && G !== g ? j(ABORT) : r()), ms)); };
 window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.hxAbort) e.preventDefault(); });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// local settings of this game variant; account, online identity and progress are shared by heXpansion and Hedgehog Hill
+const STORE_PREFIX = 'hexpansion.';
+const storeKey = k => (/^(account|acctDirty|onlineToken|nudge)/.test(k) ? 'hexpansion.' : STORE_PREFIX) + k;
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('hexpansion.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('hexpansion.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+  get(k, d) { try { const v = localStorage.getItem(storeKey(k)); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(storeKey(k), JSON.stringify(v)); } catch (e) { /* ignore */ } },
 };
 
 // =================================================================== CSV
@@ -2877,6 +2905,9 @@ async function loadAllImages() {
 const tintCache = new Map();
 const imgCache = new Map();
 function raceList() { return CFG.races.length ? CFG.races : [{ key: 'default', name: 'Default', tint: '#7f8a99' }]; }
+// theme of this game variant (settings.csv theme): 'space' = heXpansion, 'meadow' = Hedgehog Hill
+function MEADOW() { return String(S('theme', 'space')).toLowerCase() === 'meadow'; }
+function raceLabel(key) { return raceList().length > 1 ? raceInfo(key).name : ''; }
 function raceInfo(key) { const l = raceList(); return l.find(r => r.key === String(key || '').toLowerCase()) || l[0]; }
 function raceOf(owner) { return G && G.players[owner] ? G.players[owner].race : (MENU.races ? MENU.races[owner] : raceList()[0].key); }
 function shipKey(type, owner, race) {
@@ -3203,10 +3234,10 @@ function raceSelector(p, pal) {
 function oppCardHTML(o, i, on) {
   const dc = DIFF_COLORS[String(o.difficulty).toLowerCase()] || '#4a5280'; const r = raceInfo(oppRace(o));
   if (!oppUnlocked(i)) return `<div class="opp locked" data-i="${i}" style="--rt:${r.tint}"><div class="pic-lk"><img class="pic" src="${portraitURL(i)}"><span>🔒</span></div>
-    <div><div class="nm">${esc(o.name)}</div><div class="df" style="background:${dc}">${esc(o.difficulty || 'Custom')}</div> <div class="df" style="background:${r.tint};color:${contrast(r.tint)}">${esc(r.name)}</div>
+    <div><div class="nm">${esc(o.name)}</div><div class="df" style="background:${dc}">${esc(o.difficulty || 'Custom')}</div>${raceList().length > 1 ? ` <div class="df" style="background:${r.tint};color:${contrast(r.tint)}">${esc(r.name)}</div>` : ''}
     <div class="ds lk-txt">🔒 ${esc(lockHint('opponent', o.id))}</div></div></div>`;
   return `<div class="opp ${on ? 'on' : ''}" data-i="${i}" style="--rt:${r.tint}"><img class="pic" src="${portraitURL(i)}">
-    <div><div class="nm">${esc(o.name)}</div><div class="df" style="background:${dc}">${esc(o.difficulty || 'Custom')}</div> <div class="df" style="background:${r.tint};color:${contrast(r.tint)}">${esc(r.name)}</div>
+    <div><div class="nm">${esc(o.name)}</div><div class="df" style="background:${dc}">${esc(o.difficulty || 'Custom')}</div>${raceList().length > 1 ? ` <div class="df" style="background:${r.tint};color:${contrast(r.tint)}">${esc(r.name)}</div>` : ''}
     <div class="ds">${esc(o.description)}</div>${+o.extra_dice ? `<div class="nm-note">✦ Rolls ${+o.extra_dice > 1 ? +o.extra_dice + ' extra dice' : 'an extra Nightmare die'} every round</div>` : ''}</div></div>`;
 }
 function selectOpponent(i, slot) {
@@ -3262,8 +3293,13 @@ function buildMenu() {
   if (MENU.opp >= CFG.opponents.length || MENU.opp < -1) MENU.opp = 0;
   if (MENU.opp0 >= CFG.opponents.length || MENU.opp0 < -1) MENU.opp0 = -1;
   fixMenuLocks(); renderProfileCard();
+  document.body.classList.toggle('noprog', !prog()); document.body.classList.toggle('onerace', raceList().length < 2); document.body.classList.toggle('nonet', !apiBase());
   // logo / background
   $('logoBox').innerHTML = IMG.logo ? `<img class="logo-img" src="${IMG.logo.src}">` : '<div class="logo">HE<span class="x">X</span>PANSION</div>';
+  // 🔄 the other game (heXpansion <-> Hedgehog Hill): settings switch_game_name / switch_game_url (online) / switch_game_file (PC folder)
+  const swb = $('btnSwitchGame'), swName = String(S('switch_game_name', '')).trim();
+  const swTarget = location.protocol === 'file:' ? String(S('switch_game_file', '')).trim() : String(S('switch_game_url', '')).trim();
+  if (swb) { swb.classList.toggle('hidden', !swName || !swTarget); swb.href = swTarget || '#'; swb.innerHTML = `<span class="sw-ico">🔄</span><span class="sw-name">${esc(swName)}</span>`; }
   applyProfileLooks();
   renderModeTiles();
   document.querySelectorAll('#iniSeg button').forEach(b => b.classList.toggle('on', b.dataset.ini === MENU.ini));
@@ -3280,7 +3316,7 @@ function buildMenu() {
   $('rotateToggle').classList.toggle('hidden', MENU.mode !== 'pvp');
   $('pvcClockToggle').classList.toggle('hidden', MENU.mode !== 'pvc' && MENU.mode !== 'pvp');
   $('pvcClock').checked = !!store.get(CLOCK_KEY(MENU.mode), false);
-  $('pvcClockLbl').textContent = `${CLOCK_NAME} (${clockSpec(PVC_CLOCK_BASE(), PVC_CLOCK_MOVE())})${MENU.mode === 'pvc' ? ` · points ×${+S('points_battle_clock_multiplier', 1.2)}` : ''}`;
+  $('pvcClockLbl').textContent = `${CLOCK_NAME} (${clockSpec(PVC_CLOCK_BASE(), PVC_CLOCK_MOVE())})${MENU.mode === 'pvc' && prog() ? ` · points ×${+S('points_battle_clock_multiplier', 1.2)}` : ''}`;
   $('rotateBoard').checked = MENU.rotate;
   $('iniSeg').children[1].textContent = MENU.mode === 'pvc' ? 'You' : MENU.mode === 'cvc' ? 'Computer 1' : 'Player 1';
   $('iniSeg').children[2].textContent = MENU.mode === 'pvc' ? 'Computer' : MENU.mode === 'cvc' ? 'Computer 2' : 'Player 2';
@@ -3305,6 +3341,13 @@ function buildMenu() {
     if (el.classList.contains('locked')) { popup('🔒 ' + (raceInfo(el.dataset.r).name || 'Faction') + ' is locked', lockHint('race', el.dataset.r), 2200); return; }
     MENU.races[+el.dataset.p] = el.dataset.r; store.set('races', MENU.races); buildMenu(); });
   $('playerRows').querySelectorAll('input[type=text]').forEach(el => el.oninput = () => { MENU.names[+el.dataset.p] = el.value; store.set('names', MENU.names); });
+  // Hedgehog Hill: one team of animals - show it in the side panel (the colour of player 1)
+  const ts = $('teamShow');
+  if (ts) {
+    const col0 = (pal.find(c => c.name === MENU.colors[0]) || pal[0]).color; const cnt = { F: 8, I: 2, J: 2, D: 2, C: 1 };
+    ts.innerHTML = raceList().length > 1 || MENU.mode === 'online' ? '' : `<h3>Every team</h3><div class="ts-row">${['C', 'F', 'I', 'J', 'D'].map(k => { const src = shipSrc(k, 0, col0, raceList()[0].key); const row = shipRow(k);
+      return `<div class="ts-a" title="${esc(row.special_name || '')}">${src ? `<img src="${src.url}">` : ''}<b>${cnt[k]}×</b><span>${esc(row.name || k)}</span></div>`; }).join('')}</div>`;
+  }
   $('optSound').checked = AUDIO.enabled; $('optMusic').checked = AUDIO.musicOn;
   setTimeout(accountNudge, 500);
 }
@@ -3386,7 +3429,7 @@ function showChart(raceKey) {
     const spVals = fs ? (fs.kind === 'assembly' && !raceInfo(race).commander_special_values ? T.specialVals : HX.parseValues(fs.vals)) : T.specialVals;
     const rail = T.special === 'heavy_railgun' ? `<div class="ov-row" style="flex-wrap:wrap">${icons(rules.railD8)}<span class="ar">D8</span>${icons(rules.railD12)}<span class="ar">D12</span>${icons(rules.railD20)}<span class="ar">D20</span></div>` : '';
     return `<div class="ov-card" style="--pc:${color};--rt:${raceInfo(race).tint}">
-      <div class="hd">${src ? `<img src="${src.url}">` : ''}<div><div class="nm">${esc(T.name)}</div><span class="tg">${esc(t)}</span>${T.areaDefence ? '<span class="tg ad">Area Defence</span>' : ''}</div></div>
+      <div class="hd">${src ? `<img src="${src.url}">` : ''}<div><div class="nm">${esc(T.name)}</div>${GS.labels ? `<span class="tg">${esc(t)}</span>` : ''}${T.areaDefence ? '<span class="tg ad">Area Defence</span>' : ''}</div></div>
       <h4>Movement</h4>
       <div class="ov-row">${icons(T.small.vals)}<span class="ar">→</span>${rt(T.small.range)}<span class="ar" style="margin-left:6px">(lesser)</span></div>
       ${T.large.vals.length ? `<div class="ov-row">${icons(T.large.vals)}<span class="ar">→</span>${rt(T.large.range)}</div>` : ''}
@@ -3463,7 +3506,8 @@ let G = null;
 function startGame(force, tut) {
   readGameSettings();
   // the tutorial always uses the default ship rules so that its texts stay correct
-  const rules = tut ? HX.makeRules(null, {}) : HX.makeRules(CFG.shipRows, CFG.settings);
+  const rules = tut ? HX.makeRules(null, { assembly_any_own_planet: S('assembly_any_own_planet', 1) }) : HX.makeRules(CFG.shipRows, CFG.settings);
+  if (tut) Object.keys(rules.types).forEach(k => { const r = CFG.shipRows.find(x => String(x.type).toUpperCase() === k); if (r && r.name) rules.types[k].name = r.name; }); // tutorial: fixed rules, names from ships.csv
   const pal = palette();
   const col = n => (pal.find(p => p.name === n) || pal[0]).color;
   const mode = tut ? 'tut' : MENU.mode, pvc = tut || mode === 'pvc', cvc = !tut && mode === 'cvc';
@@ -3489,7 +3533,7 @@ function startGame(force, tut) {
     { name: 'Training Bot', color: col(cn[1]), colorName: cn[1], human: false, race: tutRace(TUT_RUN.si, 1) },
   ] : [0, 1].map(i => {
     const ai = !!opps[i];
-    return { name: ai ? opps[i].name : pvc ? (HXP.get().name || 'You') : (MENU.names[i] || 'Player ' + (i + 1)), color: col(cn[i]), colorName: cn[i], human: !ai,
+    return { name: ai ? opps[i].name : pvc ? (prog() ? HXP.get().name || 'You' : 'You') : (MENU.names[i] || 'Player ' + (i + 1)), color: col(cn[i]), colorName: cn[i], human: !ai,
       race: ai ? oppRace(opps[i]) : raceInfo(MENU.races[i]).key };
   });
   if (cvc && players[0].name === players[1].name) { players[0].name += ' (1)'; players[1].name += ' (2)'; }
@@ -3565,6 +3609,8 @@ function syncDisplay() {
   while (G.disp.length < st.ships.length) G.disp.push({ x: 0, y: 0, alpha: 1, scale: 1, ghost: null });
   st.ships.forEach((s, i) => {
     const d = G.disp[i];
+    if (d.onHill && G.over) return; // the winner stays on the pebble hill
+    d.hop = 0; d.lift = 0; d.crown = 0; d.onHill = false;
     d.visible = s.alive; d.alpha = 1; d.scale = 1;
     if (!s.alive) return;
     const ps = B.cells[s.cell].phys;
@@ -3595,7 +3641,7 @@ function renderOpp(mood, only) {
     if (only != null && only !== o) return;
     const op = G.opps[o]; const box = $('oc' + o);
     const bubble = box.querySelector('.bubble');
-    box.innerHTML = `<img id="oppImg${o}" class="${ais.length > 1 ? 'small' : ''}" src="${portraitURL(G.oppIdxs[o], only === o ? mood : null)}"><div style="flex:1;min-width:0"><div class="nm" style="color:${G.players[o].color}">${esc(op.name)}</div><div class="df">${esc(op.difficulty || '')} · ${esc(raceInfo(G.players[o].race).name)}</div><div id="bubbleBox${o}"></div></div>`;
+    box.innerHTML = `<img id="oppImg${o}" class="${ais.length > 1 ? 'small' : ''}" src="${portraitURL(G.oppIdxs[o], only === o ? mood : null)}"><div style="flex:1;min-width:0"><div class="nm" style="color:${G.players[o].color}">${esc(op.name)}</div><div class="df">${esc(op.difficulty || '')}${raceLabel(G.players[o].race) ? ' · ' + esc(raceLabel(G.players[o].race)) : ''}</div><div id="bubbleBox${o}"></div></div>`;
     if (bubble && only == null) $('bubbleBox' + o).appendChild(bubble);
   });
 }
@@ -3805,7 +3851,7 @@ function renderShipPanel() {
   const stTxt = (o) => !mi ? '' : `<span class="st">${esc(o.ok ? (o === mi.move ? o.sub : 'available') : o.sub)}</span>`;
   const mv = `<div class="dice">${diceIcons(T.small.vals)} <span>→ ${rangeText(T.small.range)}</span></div>` +
     (T.large.vals.length ? `<div class="dice">${diceIcons(T.large.vals)} <span>→ ${rangeText(T.large.range)}</span></div>` : '');
-  let html = `<div class="sp-head">${imgHtml}<div class="sp-name" style="color:${pl.color}">${esc(T.name)}</div><div class="sp-type">${esc(raceInfo(pl.race).name)} · ${esc(pl.name)}</div>
+  let html = `<div class="sp-head">${imgHtml}<div class="sp-name" style="color:${pl.color}">${esc(T.name)}</div><div class="sp-type">${raceLabel(pl.race) ? esc(raceLabel(pl.race)) + ' · ' : ''}${esc(pl.name)}</div>
     <div class="sp-used">${used.length ? 'Used this round: ' + used.map(([c, col]) => `<i style="background:${col}" title="${c}"></i>`).join('') : (s.exh ? '' : 'Ready')}</div></div>
     <div class="sp-acts">
       <div class="sp-act ${actCls(mi && mi.move, 'move')}" data-m="move"><div class="top"><span class="k">1</span><span class="n">Movement</span>${mi ? stTxt(mi.move) : ''}</div>${mv}
@@ -4097,8 +4143,10 @@ function onCellClick(cell, right) {
 // =================================================================== PROGRESSION (profile, points, unlocks, badges)
 // Logic lives in src/profile.js (HXP). Here: menu card, profile editor, achievements, reward popups.
 const DIFF_ORDER = ['easy', 'medium', 'hard', 'nightmare'];
-const oppUnlocked = i => { const o = CFG.opponents[i]; return !o || HXP.isUnlocked('opponent', o.id); };
-const raceUnlocked = k => HXP.isUnlocked('race', k);
+// Hedgehog Hill: the progression system (points, ranks, medals, unlocks) can be switched off in settings.csv (progression = 0)
+function prog() { return !!+S('progression', 1); }
+const oppUnlocked = i => { const o = CFG.opponents[i]; return !o || !prog() || HXP.isUnlocked('opponent', o.id); };
+const raceUnlocked = k => !prog() || HXP.isUnlocked('race', k);
 const lockHint = (type, key) => { const r = HXP.rowFor(type, key); return r ? (r.hint || r.condition) : ''; };
 function unlockedOppIdxs() { return CFG.opponents.map((o, i) => i).filter(oppUnlocked); }
 function profColors() { return String(S('profile_colors', '#2b6cb0|#7c3aed|#b91c1c|#0f766e|#a16207|#334155|#be185d|#15803d|#0e7490|#9a3412')).split('|').map(x => x.trim()).filter(Boolean); }
@@ -4126,8 +4174,9 @@ function applyProfileLooks() {
   const menuUrl = IMG.menu_background ? IMG.menu_background.src : url;
   $('stars').style.backgroundImage = menuUrl ? `url("${menuUrl}")` : '';
   $('stars').classList.toggle('custom', !!menuUrl);
-  $('boardWrap').style.backgroundImage = url ? `url("${url}")` : '';
-  $('boardWrap').classList.toggle('custom-bg', !!url);
+  $('boardWrap').style.backgroundImage = (url || menuUrl) ? `url("${url || menuUrl}")` : '';
+  $('boardWrap').classList.toggle('custom-bg', !!(url || menuUrl));
+  const lv = $('leaves'); if (lv && !lv.children.length) lv.innerHTML = Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 10 + Math.random() * 8).toFixed(1)}%;animation-duration:${(14 + Math.random() * 14).toFixed(1)}s;animation-delay:${(-Math.random() * 28).toFixed(1)}s;transform:scale(${(0.7 + Math.random() * 0.7).toFixed(2)})"></i>`).join('');
   const mu = chosen('music'); AUDIO.setTrack(mu && mu.file ? resolveURL(mu.file) : null);
 }
 function lockedCard(inner, hint) { return `<div class="lk-wrap">${inner}<div class="lk-badge" title="${esc(hint)}">🔒<span>${esc(hint)}</span></div></div>`; }
@@ -4227,7 +4276,7 @@ function showAchievements() {
   const stat = (l, v) => `<div class="ac-stat"><b>${v}</b><span>${l}</span></div>`;
   const ranks = D.titles.filter(t => t.kind === 'points');
   const cur = HXP.titleFor('points', P.points).cur;
-  const ladder = ranks.map(t => `<div class="ac-rank ${P.points >= t.min ? 'ok' : ''} ${cur && cur.title === t.title ? 'cur' : ''}">${iconHTML({ file: t.icon }, P.points >= t.min ? (P.iconBg || profColors()[0]) : '#232842')}<span>${esc(t.title)}</span><small>${fmt(t.min)}</small></div>`).join('');
+  const ladder = ranks.map(t => `<div class="ac-rank ${P.points >= t.min ? 'ok' : ''} ${cur && cur.title === t.title ? 'cur' : ''}">${iconHTML({ file: t.icon }, P.points >= t.min ? (P.iconBg || profColors()[0]) : '#1f2e18')}<span>${esc(t.title)}</span><small>${fmt(t.min)}</small></div>`).join('');
   const item = (r, visual) => {
     const ok = r.type === 'badge' || r.type === 'shame' || r.type === 'fun' ? HXP.earned(r.type, r.key) : HXP.isUnlocked(r.type, r.key);
     if (!ok && String(r.secret || '') === '1') // secret medal: nothing is revealed until it is earned
@@ -4252,10 +4301,10 @@ function showAchievements() {
     <h3>Ranks</h3><div class="ac-ranks">${ladder}</div>
     <h3>Medals <small>${medalRows.filter(r => HXP.earned(r.type, r.key)).length} / ${medalRows.length}</small></h3><div class="ac-grid">${badges}</div>
     <h3>Opponents</h3><div class="ac-grid">${opps}</div>
-    <h3>Factions</h3><div class="ac-grid">${races}</div>
-    <h3>Backgrounds</h3><div class="ac-grid">${bgs}</div>
-    <h3>Music</h3><div class="ac-grid">${mus}</div>
-    <div class="status">Points, medals and unlocks only count in Player vs Computer games without cheats. Your Elo rating comes from ranked online games.</div>
+    ${raceList().length > 1 ? `<h3>Factions</h3><div class="ac-grid">${races}</div>` : ''}
+    ${bgs ? `<h3>Backgrounds</h3><div class="ac-grid">${bgs}</div>` : ''}
+    ${mus ? `<h3>Music</h3><div class="ac-grid">${mus}</div>` : ''}
+    <div class="status">Points and medals only count in games against the computer without cheats.</div>
     <div class="btns"><button class="btn" data-close data-primary>Close</button></div>`, null, 'achievements');
   const fresh = $('overlay').querySelector('.ac-item.new'); if (fresh) setTimeout(() => fresh.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); // jump to the new medal
   HXP.clearNewMedals().then(renderMedalCount); // "NEW" stays visible in this window, the counter is gone
@@ -4498,7 +4547,7 @@ function tutFinish(all, ch) {
   G.over = true; G.sel = null; tutHide(true); refresh();
   store.set('tutDone', true);
   const g = G;
-  if (all && !HXP.get().stats.tutorial) HXP.recordTutorial().then(rep => showRewards(rep, 'Tutorial complete 🎓', () => { if (G === g) tutFinishOverlay(true, ch); }));
+  if (prog() && all && !HXP.get().stats.tutorial) HXP.recordTutorial().then(rep => showRewards(rep, 'Tutorial complete 🎓', () => { if (G === g) tutFinishOverlay(true, ch); }));
   else tutFinishOverlay(!!all, ch);
 }
 function tutFinishOverlay(all, ch) {
@@ -4827,7 +4876,7 @@ function showAnalysis() {
   const html = `<h2 style="margin-top:0">Analysis</h2>
    <div class="an-top"><div><b>${st.round}</b><span>rounds</span></div><div><b>${P[0].activations + P[1].activations}</b><span>activations</span></div><div><b>${dur}</b><span>playing time</span></div>
    <div><b>${sumObj(P[0].kills) + sumObj(P[1].kills)}</b><span>ships destroyed</span></div></div>
-   <table class="an-tab"><tr><th></th>${[0, 1].map(o => `<th class="an-p" style="color:${pl[o].color}">${esc(pl[o].name)}<div>${esc(raceInfo(pl[o].race).name)}${st.winner === o ? ' · 🏆 winner' : ''}</div></th>`).join('')}</tr>
+   <table class="an-tab"><tr><th></th>${[0, 1].map(o => `<th class="an-p" style="color:${pl[o].color}">${esc(pl[o].name)}<div>${esc(raceLabel(pl[o].race))}${st.winner === o ? (raceLabel(pl[o].race) ? ' · ' : '') + '🏆 winner' : ''}</div></th>`).join('')}</tr>
    ${row('Fleet left', fleet)}
    ${row('Destroyed enemies', o => `${sumObj(P[o].kills)} &nbsp;${shipsRow(o, P[o].kills, 1 - o)}`)}
    ${row('Lost ships', o => `${sumObj(P[o].lost)} &nbsp;${shipsRow(o, P[o].lost, o)}`)}
@@ -4846,6 +4895,25 @@ function showAnalysis() {
    <div class="an-hl"><span>First blood: ${fb}</span><span>Bloodiest round: ${busiest ? `round ${busiest[0]} (${busiest[1]} ships)` : '–'}</span></div>
    <div class="btns"><button class="btn" data-close data-primary>Close (A)</button></div>`;
   overlay(html, () => { if (G && G.over) showEnd(); }, 'analysis');
+}
+// Hedgehog Hill: the winning Hedgehog hops onto the pebble hill and gets the crown
+async function victoryClimb() {
+  if (!MEADOW()) return; // the space game ends without the climb
+  const st = G.st; const w = st.winner; if (w !== 0 && w !== 1) return;
+  const id = st.ships.findIndex(s => s.owner === w && s.type === 'C' && s.alive); if (id < 0) return;
+  const d = G.disp[id]; if (!d || d.visible === false) return;
+  await sleep(350);
+  const top = physXY(0, 0); const R = hexR(); const from = { x: d.x, y: d.y };
+  const n = Math.max(2, Math.min(5, Math.round(Math.hypot(top.x - from.x, top.y - from.y) / (R * 2.4))));
+  for (let i = 0; i < n; i++) {
+    const a = { x: from.x + (top.x - from.x) * i / n, y: from.y + (top.y - from.y) * i / n }, b = { x: from.x + (top.x - from.x) * (i + 1) / n, y: from.y + (top.y - from.y) * (i + 1) / n };
+    AUDIO.play('move');
+    await tween(260, k => { d.x = a.x + (b.x - a.x) * k; d.y = a.y + (b.y - a.y) * k; d.hop = Math.sin(Math.PI * k) * R * (i === n - 1 ? 0.9 : 0.45); });
+  }
+  d.hop = R * 0.25; d.scale = 1.25; G.disp[id].onHill = true;
+  leafPuff(top.x, top.y, 26, 1600, 1.8); AUDIO.play('crown');
+  await tween(500, k => { d.crown = k; });
+  await sleep(700);
 }
 function gameOver() {
   if (G.online) {
@@ -4870,14 +4938,18 @@ function gameOver() {
   const portraits = cols.length ? `<div class="eg-row">${cols.map(c => `<div class="eg-col">${c.quote ? `<div class="bubble up">“${esc(fillQuote(c.quote, c.o))}”</div>` : '<div class="bubble up" style="visibility:hidden">.</div>'}
     <img class="big" style="${c.lost ? 'opacity:.6' : ''}" src="${portraitURL(G.oppIdxs[c.o], c.mood)}"><div class="eg-name" style="color:${G.players[c.o].color}">${esc(G.players[c.o].name)}</div></div>`).join('')}</div>` : '';
   const subOld = sub;
-  G.endHTML = `${portraits}<h2>${esc(title)}</h2><div>${sub}</div><div class="btns"><button class="btn" id="ovRe" data-primary>Rematch ⏎</button><button class="btn" id="ovRp">▶ Replay</button><button class="btn" id="ovDl">⬇ Download chronicle</button><button class="btn" id="ovAn">Analysis (A)</button><button class="btn" id="ovMenu">Main menu</button><button class="btn" id="ovFb">💬 Feedback</button><button class="btn" data-close>View board</button></div>`;
+  G.endHTML = `${portraits}<h2>${esc(title)}</h2><div>${sub}</div><div class="btns"><button class="btn" id="ovRe" data-primary>Rematch ⏎</button><button class="btn" id="ovRp">▶ Replay</button><button class="btn" id="ovDl">⬇ Download chronicle</button><button class="btn" id="ovAn">Analysis (A)</button><button class="btn" id="ovMenu">Main menu</button>${apiBase() ? '<button class="btn" id="ovFb">💬 Feedback</button>' : ''}<button class="btn" data-close>View board</button></div>`;
   if (G.cheats) sub += `<div class="status" style="color:#ff8a8a;margin-top:6px">⚠ ${G.cheats} cheat${G.cheats > 1 ? 's' : ''} used in this game</div>`;
   log(`<b>${esc(title)}</b>`, 'r');
   // points, medals and unlocks (Player vs Computer only)
-  if (G.pvc && !G.tut && !G.replay && G.opps[1]) { G.rewardTitle = title; G.rewardP = HXP.recordGame(gameResult()).catch(() => null); }
+  if (prog() && G.pvc && !G.tut && !G.replay && G.opps[1]) { G.rewardTitle = title; G.rewardP = HXP.recordGame(gameResult()).catch(() => null); }
   pushFrame('end', { title, sub });
   G.endHTML = G.endHTML.replace('<div>' + subOld + '</div>', '<div>' + sub + '</div>');
-  setTimeout(() => { if (G && G.over) showEnd(); }, 900);
+  if (MEADOW()) {
+    const g = G; victoryClimb().catch(() => {}).then(() => setTimeout(() => { if (G === g && G.over) showEnd(); }, 600));
+  } else {
+    setTimeout(() => { if (G && G.over) showEnd(); }, 900);
+  }
 }
 function showEnd() {
   if (!G || !G.endHTML) return;
@@ -4975,7 +5047,7 @@ function cheatUndo(k) {
 // profile) and get the same big card as after a game - right away in the menu, otherwise after the game.
 // During a running game only a short note above everything says so.
 function medalsEarned(fresh) {
-  if (!fresh || !fresh.length) return;
+  if (!fresh || !fresh.length || !prog()) return;
   HXP.queueShow(fresh).then(() => { renderMedalCount(); flushMedals(); });
   if (G && !G.over && !G.replay) fresh.forEach((r, k) => setTimeout(() => medalNote(`🏅 New medal: ${r.name || r.key}`, 'shown after the game'), 400 + k * 3200));
 }
@@ -4989,7 +5061,7 @@ function flushMedals(fromTimer) {
   // wait until no window has been open for a moment, so the card never cuts into a flow of windows (e.g. logout -> login)
   if (overlayOpen()) { medalCalm = 0; return; }
   if (fromTimer === true && ++medalCalm < 3) return;
-  if (medalFlushing || !HXP.pendingCount() || (G && !G.over && !G.replay)) return;
+  if (!prog() || medalFlushing || !HXP.pendingCount() || (G && !G.over && !G.replay)) return;
   if (!$('menu').classList.contains('hidden') && document.body.classList.contains('msheet')) return;
   medalFlushing = true;
   HXP.takeShow().then(rows => { if (!rows.length) { medalFlushing = false; return; } showRewards({ unlocks: rows }, '', () => { medalFlushing = false; }); });
@@ -5002,7 +5074,7 @@ function renderMedalCount() {
 }
 // secret medals that are earned outside the game statistics (replay, sun taps)
 function recordSecret(name) {
-  if (!G || G.tut) return;
+  if (!G || G.tut || !prog()) return;
   HXP.recordEvent(name).then(medalsEarned);
 }
 // Sunburn: tap the sun 10 times in one game
@@ -5014,7 +5086,7 @@ function sunTap(p) {
 }
 function cheatDone(text) {
   G.cheats++;
-  if (!G.tut && !G.replay) HXP.recordCheat().then(medalsEarned);
+  if (prog() && !G.tut && !G.replay) HXP.recordCheat().then(medalsEarned);
   const o = curOwner(); const p = G.players[o >= 0 ? o : 0];
   log(`<span class="k">⚠ CHEAT</span> <b style="color:${p.color}">${esc(p.name)}</b> ${text}`);
   HX.checkWinner(G.st);
@@ -5153,6 +5225,10 @@ function tween(ms, fn) {
 }
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function addFx(fx) { fx.t0 = performance.now(); fx.dur = fx.dur / GS.anim; G.fx.push(fx); }
+// "up" on the screen in board coordinates (the board can be turned towards the active player)
+function upVec() { const r = G && G.view ? G.view.rot || 0 : 0; return { x: -Math.sin(r), y: -Math.cos(r) }; }
+// a puff of leaves (an animal is tagged, a new Ant arrives, the winner on the hill)
+function leafPuff(x, y, n, dur, spread) { addFx({ type: 'leaves', x, y, dur: dur || 900, spread: spread || 1, parts: Array.from({ length: n || 12 }, () => ({ a: Math.random() * Math.PI * 2, v: 0.5 + Math.random(), r: Math.random() * 6, s: 0.6 + Math.random() * 0.7, c: ['#7cc444', '#a6d65a', '#4f9a2e', '#e0a73a', '#c8742a'][Math.floor(Math.random() * 5)] })) }); }
 // waypoint list for a path through cells, splitting at the wormhole
 function waypoints(path, startPos) {
   const pts = [];
@@ -5184,16 +5260,20 @@ async function animateAlong(d, pts, msPerStep, onTick) {
     for (let i = 0; i < segs.length; i++) {
       const [a, b] = segs[i];
       if (b.teleport) {
-        if (along >= 0) { if (!teleported.has(i)) { teleported.add(i); AUDIO.play('wormhole'); addFx({ type: 'ring', x: a.x, y: a.y, color: '#c38bff', dur: 500 }); addFx({ type: 'ring', x: b.x, y: b.y, color: '#c38bff', dur: 500 }); } continue; }
+        if (MEADOW()) {
+          if (along >= 0) { if (!teleported.has(i)) { teleported.add(i); AUDIO.play('wormhole'); addFx({ type: 'dust', x: a.x, y: a.y, dur: 600 }); addFx({ type: 'dust', x: b.x, y: b.y, dur: 600 }); } continue; }
+        } else {
+          if (along >= 0) { if (!teleported.has(i)) { teleported.add(i); AUDIO.play('wormhole'); addFx({ type: 'ring', x: a.x, y: a.y, color: '#c38bff', dur: 500 }); addFx({ type: 'ring', x: b.x, y: b.y, color: '#c38bff', dur: 500 }); } continue; }
+        }
         break;
       }
-      if (along <= 1 || i === segs.length - 1) { const f = Math.max(0, Math.min(1, along)); d.x = a.x + (b.x - a.x) * f; d.y = a.y + (b.y - a.y) * f; return; }
+      if (along <= 1 || i === segs.length - 1) { const f = Math.max(0, Math.min(1, along)); d.x = a.x + (b.x - a.x) * f; d.y = a.y + (b.y - a.y) * f; d.hop = d.hops ? Math.sin(Math.PI * f) * hexR() * 0.22 : 0; return; }
       along -= 1; k++;
     }
   };
   await tween(total, t => { stepTo(t); if (onTick) onTick(); });
   const last = pts[pts.length - 1];
-  d.x = last.x; d.y = last.y;
+  d.x = last.x; d.y = last.y; d.hop = 0;
   if (last.wh != null) d.whIndex = last.wh;
 }
 async function playEvents(events) {
@@ -5205,35 +5285,66 @@ async function playEvents(events) {
     if (e.t === 'move') {
       AUDIO.play('move');
       const pts = waypoints(e.path, { x: d.x, y: d.y });
-      await animateAlong(d, pts, 170);
+      if (MEADOW()) {
+        d.hops = true; await animateAlong(d, pts, 190); d.hops = false;
+        addFx({ type: 'dust', x: d.x, y: d.y, dur: 450, small: true });
+      } else {
+        await animateAlong(d, pts, 170);
+      }
     } else if (e.t === 'hold') {
       addFx({ type: 'ring', x: d.x, y: d.y, color: '#ffffff', dur: 450 }); await sleep(300 / GS.anim);
     } else if (e.t === 'tf') {
       AUDIO.play('target_fire');
       const to = cellXY(e.cell, nearestPhys(e.cell, d));
-      addFx({ type: 'beam', x1: d.x, y1: d.y, x2: to.x, y2: to.y, color: G.players[G.st.ships[e.ship].owner].color, dur: 420, w: R * 0.12 });
-      await sleep(260 / GS.anim);
+      if (MEADOW()) {
+        const x0 = d.x, y0 = d.y;
+        addFx({ type: 'squiggle', x1: d.x, y1: d.y, x2: to.x, y2: to.y, color: G.players[G.st.ships[e.ship].owner].color, dur: 650, w: R * 0.09 });
+        addFx({ type: 'text', x: to.x, y: to.y - R * 1.1, text: 'Tickle!', sub: '', color: '#ffd84a', dur: 900, small: true });
+        await tween(300, k => { const w = Math.sin(k * Math.PI * 6) * R * 0.12 * (1 - k); d.x = x0 + (to.x - x0) * 0.25 * Math.sin(k * Math.PI) + w; d.y = y0 + (to.y - y0) * 0.25 * Math.sin(k * Math.PI); });
+        d.x = x0; d.y = y0;
+      } else {
+        addFx({ type: 'beam', x1: d.x, y1: d.y, x2: to.x, y2: to.y, color: G.players[G.st.ships[e.ship].owner].color, dur: 420, w: R * 0.12 });
+        await sleep(260 / GS.anim);
+      }
     } else if (e.t === 'jump') {
       AUDIO.play('phase_jump');
-      addFx({ type: 'ring', x: d.x, y: d.y, color: '#b07bff', dur: 500 });
-      await tween(220, t => { d.alpha = 1 - t; d.scale = 1 - 0.5 * t; });
-      const to = cellXY(e.to, 0); d.x = to.x; d.y = to.y; d.ghost = null; d.whIndex = 0;
-      addFx({ type: 'ring', x: to.x, y: to.y, color: '#b07bff', dur: 500 });
-      await tween(220, t => { d.alpha = t; d.scale = 0.5 + 0.5 * t; });
+      if (MEADOW()) {
+        const H = R * 7; const th = { type: 'thread', x: d.x, y: d.y, len: 0, top: H * 1.4, dur: 1e9 };
+        addFx(th);
+        await tween(420, k => { d.lift = H * k * k; th.len = d.lift; d.alpha = 1 - Math.max(0, k - 0.6) / 0.4; });
+        const to = cellXY(e.to, 0); d.x = to.x; d.y = to.y; d.ghost = null; d.whIndex = 0; th.x = to.x; th.y = to.y;
+        await tween(460, k => { const q = 1 - k; d.lift = H * q * q; th.len = d.lift; d.alpha = Math.min(1, k / 0.3); });
+        d.lift = 0; d.alpha = 1; th.dur = 0;
+        addFx({ type: 'dust', x: to.x, y: to.y, dur: 450, small: true });
+      } else {
+        addFx({ type: 'ring', x: d.x, y: d.y, color: '#b07bff', dur: 500 });
+        await tween(220, t => { d.alpha = 1 - t; d.scale = 1 - 0.5 * t; });
+        const to = cellXY(e.to, 0); d.x = to.x; d.y = to.y; d.ghost = null; d.whIndex = 0;
+        addFx({ type: 'ring', x: to.x, y: to.y, color: '#b07bff', dur: 500 });
+        await tween(220, t => { d.alpha = t; d.scale = 0.5 + 0.5 * t; });
+      }
     } else if (e.t === 'rail') {
       AUDIO.play('railgun_fire');
       const pts = waypoints(e.path, { x: d.x, y: d.y });
-      const proj = { type: 'proj', pts, n: 0, x: d.x, y: d.y, dur: 1e9, color: '#9ff3ff' };
+      const proj = MEADOW() ? { type: 'ball', pts, n: 0, x: d.x, y: d.y, dur: 1e9, rot: 0 } : { type: 'proj', pts, n: 0, x: d.x, y: d.y, dur: 1e9, color: '#9ff3ff' };
       addFx(proj);
       const segs = pts.length - 1;
       for (let s = 1; s <= segs; s++) {
         const a = pts[s - 1], b = pts[s];
         if (b.teleport) { proj.x = b.x; proj.y = b.y; proj.trail = []; continue; }
-        await tween(70, t => { proj.x = a.x + (b.x - a.x) * t; proj.y = a.y + (b.y - a.y) * t; });
+        if (MEADOW()) {
+          await tween(110, t => { proj.x = a.x + (b.x - a.x) * t; proj.y = a.y + (b.y - a.y) * t; proj.rot = (s - 1 + t) * 1.9; });
+        } else {
+          await tween(70, t => { proj.x = a.x + (b.x - a.x) * t; proj.y = a.y + (b.y - a.y) * t; });
+        }
       }
       proj.dur = 0;
       const end = pts[pts.length - 1];
-      addFx({ type: 'ring', x: end.x, y: end.y, color: '#9ff3ff', dur: 400 });
+      if (MEADOW()) {
+        addFx({ type: 'dust', x: end.x, y: end.y, dur: 600 });
+      } else {
+        addFx({ type: 'ring', x: end.x, y: end.y, color: '#9ff3ff', dur: 400 });
+      }
       if (e.target >= 0) {
         addFx({ type: 'text', x: end.x, y: end.y - R * 1.3, text: `D${e.sides}: ${e.roll} ${e.hit ? '≥' : '<'} ${e.dist}`, sub: e.hit ? 'HIT!' : 'MISS', color: e.hit ? '#5dff9a' : '#ff8080', dur: 1500 });
         AUDIO.play(e.hit ? 'railgun_hit' : 'railgun_miss');
@@ -5243,8 +5354,14 @@ async function playEvents(events) {
       AUDIO.play('spawn');
       syncDisplay();
       const nd = G.disp[e.ship]; nd.visible = true;
-      addFx({ type: 'ring', x: nd.x, y: nd.y, color: '#6fffe9', dur: 500 });
-      await tween(350, t => { nd.scale = t; nd.alpha = t; });
+      if (MEADOW()) {
+        leafPuff(nd.x, nd.y, 10, 800, 0.8);
+        await tween(420, t => { nd.scale = t < 0.7 ? t / 0.7 * 1.15 : 1.15 - 0.15 * (t - 0.7) / 0.3; nd.alpha = Math.min(1, t * 2); nd.hop = Math.sin(Math.PI * t) * R * 0.5; });
+        nd.hop = 0; nd.scale = 1;
+      } else {
+        addFx({ type: 'ring', x: nd.x, y: nd.y, color: '#6fffe9', dur: 500 });
+        await tween(350, t => { nd.scale = t; nd.alpha = t; });
+      }
     } else if (e.t === 'pull') {
       AUDIO.play('tractor_beam');
       const td = G.disp[e.target];
@@ -5284,20 +5401,38 @@ async function playEvents(events) {
       await tween(260, t => { d.alpha = t; td.alpha = t; });
     } else if (e.t === 'em') {
       AUDIO.play('energy_modulation');
-      addFx({ type: 'ring', x: d.x, y: d.y, color: '#6fe9ff', dur: 600 });
-      e.subs.forEach(id => { const o = G.disp[id]; addFx({ type: 'beam', x1: d.x, y1: d.y, x2: o.x, y2: o.y, color: '#6fe9ff', dur: 500, w: R * 0.07 }); });
-      await sleep(350 / GS.anim);
+      if (MEADOW()) {
+        addFx({ type: 'notes', x: d.x, y: d.y, dur: 1100, seed: Math.random() });
+        e.subs.forEach(id => { const o = G.disp[id]; addFx({ type: 'squiggle', x1: d.x, y1: d.y, x2: o.x, y2: o.y, color: '#ffe066', dur: 600, w: R * 0.06 }); addFx({ type: 'text', x: o.x, y: o.y - R * 1.1, text: 'Go, go!', sub: '', color: '#ffe066', dur: 800, small: true }); });
+        const x0 = d.x; await tween(380, k => { d.x = x0 + Math.sin(k * Math.PI * 8) * R * 0.1 * (1 - k); }); d.x = x0;
+      } else {
+        addFx({ type: 'ring', x: d.x, y: d.y, color: '#6fe9ff', dur: 600 });
+        e.subs.forEach(id => { const o = G.disp[id]; addFx({ type: 'beam', x1: d.x, y1: d.y, x2: o.x, y2: o.y, color: '#6fe9ff', dur: 500, w: R * 0.07 }); });
+        await sleep(350 / GS.anim);
+      }
     } else if (e.t === 'ad') {
       AUDIO.play('area_defence');
-      e.hits.forEach(h => { const a = G.disp[h.by], b = G.disp[h.ship]; addFx({ type: 'beam', x1: a.x, y1: a.y, x2: b.x, y2: b.y, color: '#ff4040', dur: 550, w: R * 0.1 }); addFx({ type: 'ring', x: a.x, y: a.y, color: '#ff4040', dur: 550 }); });
+      if (MEADOW()) {
+        const guards = new Set(e.hits.map(h => h.by));
+        guards.forEach(id => { const a = G.disp[id]; addFx({ type: 'spikes', x: a.x, y: a.y, dur: 600, seed: Math.random() }); });
+        e.hits.forEach(h => { const a = G.disp[h.by], b = G.disp[h.ship]; addFx({ type: 'squiggle', x1: a.x, y1: a.y, x2: b.x, y2: b.y, color: '#ff7a3a', dur: 500, w: R * 0.08 }); });
+      } else {
+        e.hits.forEach(h => { const a = G.disp[h.by], b = G.disp[h.ship]; addFx({ type: 'beam', x1: a.x, y1: a.y, x2: b.x, y2: b.y, color: '#ff4040', dur: 550, w: R * 0.1 }); addFx({ type: 'ring', x: a.x, y: a.y, color: '#ff4040', dur: 550 }); });
+      }
       await sleep(320 / GS.anim);
     } else if (e.t === 'destroy') {
       // group consecutive destroys
       const group = [e];
       while (events[i + 1] && events[i + 1].t === 'destroy') group.push(events[++i]);
       AUDIO.play('destroy');
-      group.forEach(x => { const dd = G.disp[x.ship]; addFx({ type: 'boom', x: dd.x, y: dd.y, dur: 900, color: G.players[G.st.ships[x.ship].owner].color, seed: Math.random() }); });
-      await tween(380, t => group.forEach(x => { const dd = G.disp[x.ship]; dd.alpha = 1 - t; dd.scale = 1 + 0.3 * t; }));
+      if (MEADOW()) {
+        group.forEach(x => { const dd = G.disp[x.ship]; leafPuff(dd.x, dd.y, 14, 1000, 1); addFx({ type: 'dust', x: dd.x, y: dd.y, dur: 700 }); addFx({ type: 'text', x: dd.x, y: dd.y - R * 1.15, text: 'Tagged!', sub: '', color: G.players[G.st.ships[x.ship].owner].color, dur: 1000, small: true }); });
+        await tween(460, t => group.forEach(x => { const dd = G.disp[x.ship]; dd.alpha = 1 - t * t; dd.scale = 1 - 0.75 * t; dd.hop = Math.sin(Math.PI * Math.min(1, t * 1.4)) * R * 0.45; }));
+        group.forEach(x => { G.disp[x.ship].hop = 0; });
+      } else {
+        group.forEach(x => { const dd = G.disp[x.ship]; addFx({ type: 'boom', x: dd.x, y: dd.y, dur: 900, color: G.players[G.st.ships[x.ship].owner].color, seed: Math.random() }); });
+        await tween(380, t => group.forEach(x => { const dd = G.disp[x.ship]; dd.alpha = 1 - t; dd.scale = 1 + 0.3 * t; }));
+      }
       group.forEach(x => { G.disp[x.ship].visible = false; });
     }
   }
@@ -5405,6 +5540,7 @@ function drawShip(s, d, x, y, alpha, emph) {
   const p = G.players[s.owner];
   const now = performance.now();
   const drifting = G.st && s.drift && s.alive;
+  if (d.hop || d.lift || d.spin) { const u = upVec(); const o = (d.hop || 0) + (d.lift || 0); x += u.x * o; y += u.y * o; }
   if (drifting) { x += Math.sin(now / 23 + s.id) * R * 0.05; y += Math.cos(now / 31 + s.id) * R * 0.05; alpha *= 0.5; }
   if (s.tok && alpha > 0.3) drawPoisonCloud(x, y, R * 1.15, p.color, now, s.id, false);
   if (s.pz && alpha > 0.3) drawPoisonCloud(x, y, R * 1.3, G.players[s.pzBy != null ? s.pzBy : 1 - s.owner].color, now, s.id + 3, true);
@@ -5432,10 +5568,11 @@ function drawShip(s, d, x, y, alpha, emph) {
   }
   upright(x, y, () => {
     if (!img || src.view !== 'top') {
-      const bw = R * 1.72, bh = R * 1.18; const oy = GS.labels ? -R * 0.14 : 0;
+      const pk = +S('png_size', 1); const bw = R * 1.72 * (src && src.view === 'side' ? pk : 1), bh = R * 1.18 * (src && src.view === 'side' ? pk : 1); const oy = GS.labels ? -R * 0.14 : 0;
       ctx.save(); ctx.translate(0, oy);
       if (img) {
-        const k = Math.min(bw / img.naturalWidth, bh / img.naturalHeight);
+        // side-view PNG animals: same visual size for wide and tall pictures (geometric mean), may stand out of the hex
+        const k = src.view === 'side' ? R * 1.25 * +S('png_size', 1) / Math.sqrt(img.naturalWidth * img.naturalHeight) : Math.min(bw / img.naturalWidth, bh / img.naturalHeight);
         const w = img.naturalWidth * k, h = img.naturalHeight * k;
         if (s.owner === 1 && !src.own) ctx.scale(-1, 1);
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
@@ -5460,7 +5597,17 @@ function drawShip(s, d, x, y, alpha, emph) {
       ctx.fillStyle = c === 'player' ? contrast(p.color) : '#fff'; ctx.beginPath(); ctx.arc(dx, dy, sz * 0.12, 0, Math.PI * 2); ctx.fill();
       k++;
     });
+    if (d.crown) drawCrown(0, -R * (1.25 + 0.05 * Math.sin(now / 260)), R * 0.95 * Math.min(1, d.crown));
   });
+  ctx.restore();
+}
+function drawCrown(x, y, w) {
+  const h = w * 0.62;
+  ctx.save(); ctx.translate(x, y); ctx.shadowColor = 'rgba(255,210,80,.9)'; ctx.shadowBlur = w * 0.5;
+  ctx.beginPath(); ctx.moveTo(-w / 2, h / 2); ctx.lineTo(-w / 2, -h / 4); ctx.lineTo(-w / 4, h / 8); ctx.lineTo(0, -h / 2); ctx.lineTo(w / 4, h / 8); ctx.lineTo(w / 2, -h / 4); ctx.lineTo(w / 2, h / 2); ctx.closePath();
+  const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, '#fff1a0'); g.addColorStop(1, '#e8a317');
+  ctx.fillStyle = g; ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = w * 0.06; ctx.strokeStyle = '#7a4b06'; ctx.stroke();
+  [[-w / 2, -h / 4], [0, -h / 2], [w / 2, -h / 4]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, w * 0.07, 0, Math.PI * 2); ctx.fillStyle = '#ff5a6a'; ctx.fill(); ctx.stroke(); });
   ctx.restore();
 }
 function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -5642,6 +5789,23 @@ function drawPlanetHalo(x, y, r, col, now, seed) {
   ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * (1.45 + 0.12 * k), 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 function drawPlanetOrbit(x, y, r, col, now, seed) {
+  // Hedgehog Hill: a little treat (apple slice / blueberry / hazelnut) circles the animal instead of the coloured dots
+  const okey = { [PLANET_COLORS[1]]: 'orbit_white', [PLANET_COLORS[2]]: 'orbit_blue', [PLANET_COLORS[3]]: 'orbit_green' }[col];
+  const oim = okey && IMG[okey];
+  if (oim && oim.complete && oim.naturalWidth) {
+    const rr = r * 1.18, a = now / 900 + seed * 1.7;
+    const ox = x + Math.cos(a) * rr, oy = y + Math.sin(a) * rr * 0.92 + Math.sin(now / 260 + seed) * r * 0.05;
+    const s = r * 0.72 / Math.sqrt(oim.naturalWidth * oim.naturalHeight) * Math.max(oim.naturalWidth, oim.naturalHeight);
+    const w = oim.naturalWidth >= oim.naturalHeight ? s : s * oim.naturalWidth / oim.naturalHeight, h = oim.naturalWidth >= oim.naturalHeight ? s * oim.naturalHeight / oim.naturalWidth : s;
+    ctx.save();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = col; ctx.lineWidth = r * 0.04; ctx.setLineDash([r * 0.08, r * 0.18]); ctx.lineDashOffset = -now / 40;
+    ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.92, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.translate(ox, oy); ctx.rotate(Math.sin(now / 500 + seed) * 0.35);
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = r * 0.15; ctx.shadowOffsetY = r * 0.05;
+    ctx.drawImage(oim, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    return;
+  }
   const rr = r * 1.2, a = now / 700 + seed;
   ctx.save();
   ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 400 + seed);
@@ -5664,6 +5828,24 @@ function pathPoint(pts, t) {
   return pts[pts.length - 1];
 }
 function drawReticle(x, y, r, now, strong) {
+  if (!MEADOW()) return drawReticleSpace(x, y, r, now, strong);
+  // Hedgehog Hill: no crosshair - a bouncy ring of little stars marks "you can tag this one"
+  ctx.save(); ctx.translate(x, y);
+  const pulse = 0.5 + 0.5 * Math.sin(now / 200);
+  const rr = r * (1.02 + 0.06 * pulse) * (strong ? 1.08 : 1);
+  ctx.setLineDash([r * 0.12, r * 0.14]); ctx.lineDashOffset = -now / 60;
+  ctx.strokeStyle = strong ? '#ffe066' : 'rgba(255,224,102,.8)'; ctx.lineWidth = r * (strong ? 0.09 : 0.06); ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = r * (strong ? 0.6 : 0.25);
+  ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  const n = strong ? 6 : 4, rot = now / 1400;
+  for (let k = 0; k < n; k++) {
+    const a = rot + k * Math.PI * 2 / n, sx = Math.cos(a) * rr, sy = Math.sin(a) * rr, s = r * (strong ? 0.17 : 0.12) * (0.85 + 0.3 * Math.sin(now / 150 + k));
+    ctx.beginPath();
+    for (let q = 0; q < 10; q++) { const ra = q % 2 ? s * 0.45 : s, aa = -Math.PI / 2 + q * Math.PI / 5; ctx.lineTo(sx + Math.cos(aa) * ra, sy + Math.sin(aa) * ra); }
+    ctx.closePath(); ctx.fillStyle = k % 2 ? '#ffffff' : '#ffe066'; ctx.fill(); ctx.lineWidth = r * 0.025; ctx.strokeStyle = 'rgba(80,50,0,.7)'; ctx.shadowBlur = 0; ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawReticleSpace(x, y, r, now, strong) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(now / 700);
   const pulse = 0.5 + 0.5 * Math.sin(now / 160);
   ctx.strokeStyle = '#ff3b3b'; ctx.shadowColor = '#ff2020'; ctx.shadowBlur = r * (strong ? 0.8 : 0.4);
@@ -5703,17 +5885,29 @@ function drawCapturePreview(targets, focus, now, R) {
   } else if (kind === 'jump') {
     if (t < 0.6) drawShip(me, { scale: 0.9 * (0.5 + t) }, ed.x, ed.y, 0.6 * (t / 0.6), false);
   } else if (kind === 'tf') {
-    if (t < 0.6) { ctx.save(); ctx.globalAlpha = 1 - t / 0.6; ctx.strokeStyle = G.players[me.owner].color; ctx.lineWidth = R * 0.12; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = R * 0.5; ctx.beginPath(); ctx.moveTo(md.x, md.y); ctx.lineTo(ed.x, ed.y); ctx.stroke(); ctx.restore(); }
+    if (MEADOW()) {
+      if (t < 0.6) drawFx({ type: 'squiggle', x1: md.x, y1: md.y, x2: ed.x, y2: ed.y, color: G.players[me.owner].color, w: R * 0.08 }, t / 0.6, R);
+    } else {
+      if (t < 0.6) { ctx.save(); ctx.globalAlpha = 1 - t / 0.6; ctx.strokeStyle = G.players[me.owner].color; ctx.lineWidth = R * 0.12; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = R * 0.5; ctx.beginPath(); ctx.moveTo(md.x, md.y); ctx.lineTo(ed.x, ed.y); ctx.stroke(); ctx.restore(); }
+    }
   } else if (kind === 'rail') {
     const pts = waypoints(focus.action.path, md); const p = pathPoint(pts, Math.min(1, t / 0.7));
-    if (t < 0.72) { ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = '#9ff3ff'; ctx.shadowBlur = R * 0.6; ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.13, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    if (MEADOW()) {
+      if (t < 0.72) drawFx({ type: 'ball', x: p.x, y: p.y, rot: t * 12, trail: [] }, 0, R * 0.7);
+    } else {
+      if (t < 0.72) { ctx.save(); ctx.fillStyle = '#fff'; ctx.shadowColor = '#9ff3ff'; ctx.shadowBlur = R * 0.6; ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.13, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    }
   }
   // impact flash
   if (t >= 0.7 && t < 1) {
     const k = (t - 0.7) / 0.3;
     ctx.save(); ctx.globalAlpha = (1 - k) * 0.9;
     const g = ctx.createRadialGradient(ed.x, ed.y, 0, ed.x, ed.y, r * (0.4 + 0.9 * k));
-    g.addColorStop(0, '#fff6d0'); g.addColorStop(0.45, '#ff9a3c'); g.addColorStop(1, 'rgba(255,60,0,0)');
+    if (MEADOW()) {
+      g.addColorStop(0, '#fffbe0'); g.addColorStop(0.45, '#ffe066'); g.addColorStop(1, 'rgba(255,224,102,0)');
+    } else {
+      g.addColorStop(0, '#fff6d0'); g.addColorStop(0.45, '#ff9a3c'); g.addColorStop(1, 'rgba(255,60,0,0)');
+    }
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ed.x, ed.y, r * (0.4 + 0.9 * k), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -5734,7 +5928,61 @@ function drawPath(pts, col, R) {
 }
 function drawFx(f, t, R) {
   ctx.save();
-  if (f.type === 'ring') {
+  if (f.type === 'squiggle') {
+    const dx = f.x2 - f.x1, dy = f.y2 - f.y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    ctx.globalAlpha = 1 - t * t; ctx.strokeStyle = f.color; ctx.lineWidth = f.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) { const k = i / 40; const w = Math.sin(k * Math.PI * 6 - t * 18) * R * 0.16 * Math.sin(k * Math.PI); ctx.lineTo(f.x1 + dx * k + nx * w, f.y1 + dy * k + ny * w); }
+    ctx.stroke();
+  } else if (f.type === 'leaves') {
+    f.parts.forEach(p => {
+      const dist = R * (0.3 + 1.4 * f.spread * p.v * (1 - (1 - t) * (1 - t))); const fall = R * 0.9 * t * t;
+      const x = f.x + Math.cos(p.a) * dist, y = f.y + Math.sin(p.a) * dist * 0.7 + fall;
+      ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(x, y); ctx.rotate(p.r + t * 7 * p.v); ctx.scale(p.s, p.s);
+      ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, R * 0.2, R * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = R * 0.02; ctx.beginPath(); ctx.moveTo(-R * 0.18, 0); ctx.lineTo(R * 0.18, 0); ctx.stroke();
+      ctx.restore();
+    });
+  } else if (f.type === 'dust') {
+    const n = f.small ? 5 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2; const dist = R * (f.small ? 0.35 : 0.5) * (0.4 + t);
+      ctx.globalAlpha = (1 - t) * 0.55; ctx.fillStyle = '#d9c9a3';
+      ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * dist, f.y + Math.sin(a) * dist * 0.6 + R * 0.25, R * (f.small ? 0.12 : 0.18) * (0.6 + t), 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (f.type === 'thread') {
+    const u = upVec(); const x0 = f.x + u.x * f.len, y0 = f.y + u.y * f.len;
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = '#f4f4f4'; ctx.lineWidth = R * 0.035; ctx.shadowColor = 'rgba(255,255,255,.7)'; ctx.shadowBlur = R * 0.2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(f.x + u.x * (f.len + f.top), f.y + u.y * (f.len + f.top)); ctx.stroke();
+  } else if (f.type === 'ball') {
+    f.trail = f.trail || []; f.trail.push({ x: f.x, y: f.y }); if (f.trail.length > 8) f.trail.shift();
+    f.trail.forEach((p, i) => { ctx.globalAlpha = 0.25 * i / f.trail.length; ctx.fillStyle = '#d9c9a3'; ctx.beginPath(); ctx.arc(p.x, p.y + R * 0.2, R * 0.2 * i / f.trail.length, 0, Math.PI * 2); ctx.fill(); });
+    ctx.globalAlpha = 1; const r = R * 0.38;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(f.x + r * 0.15, f.y + r * 0.85, r * 0.9, r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(f.x - r * 0.35, f.y - r * 0.35, r * 0.1, f.x, f.y, r);
+    g.addColorStop(0, '#d9a56a'); g.addColorStop(0.6, '#9b6431'); g.addColorStop(1, '#5c3517');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2a1708'; ctx.lineWidth = R * 0.04; ctx.stroke();
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.strokeStyle = 'rgba(42,23,8,.6)'; ctx.lineWidth = R * 0.03;
+    [[-0.4, -0.2, 0.3], [0.2, 0.3, 0.25], [0.1, -0.45, 0.2]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.arc(a * r, b * r, c * r, 0.3, 2.4); ctx.stroke(); });
+    ctx.restore();
+  } else if (f.type === 'spikes') {
+    const n = 14;
+    ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#ffb347'; ctx.lineCap = 'round'; ctx.lineWidth = R * 0.07;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + f.seed; const r0 = R * (0.75 + 0.3 * t), r1 = R * (1.05 + 0.75 * t);
+      ctx.beginPath(); ctx.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0); ctx.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1); ctx.stroke();
+    }
+  } else if (f.type === 'notes') {
+    const u = upVec();
+    for (let i = 0; i < 4; i++) {
+      const k = Math.max(0, Math.min(1, t * 1.3 - i * 0.12)); if (k <= 0) continue;
+      const side = (i % 2 ? 1 : -1) * R * (0.5 + 0.2 * i) + Math.sin(k * 8 + i) * R * 0.15;
+      const x = f.x + u.y * -side + u.x * R * (0.6 + 1.6 * k), y = f.y + u.x * side + u.y * R * (0.6 + 1.6 * k);
+      ctx.globalAlpha = 1 - k;
+      upright(x, y, () => { ctx.font = `800 ${R * 0.7}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = i % 2 ? '#ffe066' : '#ffffff'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = R * 0.06; const ch = ['♪', '♫', '!', '♪'][i]; ctx.strokeText(ch, 0, 0); ctx.fillText(ch, 0, 0); });
+    }
+  } else if (f.type === 'ring') {
     ctx.globalAlpha = 1 - t; ctx.strokeStyle = f.color; ctx.lineWidth = R * 0.12 * (1 - t) + 1;
     ctx.beginPath(); ctx.arc(f.x, f.y, R * (0.4 + 1.1 * t), 0, Math.PI * 2); ctx.stroke();
   } else if (f.type === 'beam') {
@@ -5758,6 +6006,10 @@ function drawFx(f, t, R) {
   } else if (f.type === 'text') {
     ctx.globalAlpha = t < 0.8 ? 1 : (1 - t) * 5;
     upright(f.x, f.y - R * 0.4 * t, () => {
+      if (f.small) {
+        ctx.font = `900 ${R * 0.48}px ${getComputedStyle(document.body).fontFamily}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = R * 0.12; ctx.strokeStyle = 'rgba(20,30,10,.9)'; ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.color; ctx.fillText(f.text, 0, 0); return;
+      }
       ctx.font = `800 ${R * 0.5}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const w = Math.max(ctx.measureText(f.text).width, ctx.measureText(f.sub || '').width) + R * 0.6;
       ctx.fillStyle = 'rgba(5,8,18,.9)'; roundRect(-w / 2, -R * 0.45, w, R * 1.25, R * 0.2); ctx.fill();
@@ -5969,7 +6221,7 @@ function netConnect() {
   NET.status = 'connecting'; renderOnline();
   let ws; try { ws = new WebSocket(url); } catch (e) { NET.status = 'error'; renderOnline(); return; }
   NET.ws = ws;
-  ws.onopen = () => { NET.retry = 0; netSend(Object.assign({ t: 'hello', protocol: ONLINE_PROTOCOL, token: onlineToken() }, onlineProfile())); };
+  ws.onopen = () => { NET.retry = 0; netSend(Object.assign({ t: 'hello', protocol: ONLINE_PROTOCOL, token: onlineToken(), game: String(S('game_id', 'hexpansion')) }, onlineProfile())); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } netHandle(m); };
   ws.onclose = () => {
     if (NET.ws !== ws) return;
@@ -6333,7 +6585,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function afterProfileSwap() { if (G) return; fixMenuLocks(); applyProfileLooks(); buildMenu(); }
 
 // boot: guests load the browser profile; accounts fetch the newest copy (max. 4 s, else the local copy is used)
+// the offline Hedgehog Hill test version kept its own progress - it is merged once into the shared progress
+function mergeOldHedgehogProfile() {
+  try {
+    const old = localStorage.getItem('hedgehoghill.profile.v1'); if (!old) return;
+    const o = JSON.parse(old); const cur = localStorage.getItem(GUEST_KEY);
+    const m = cur ? HXP.merge(HXP.migrate(JSON.parse(cur)), HXP.migrate(o)) : HXP.migrate(o);
+    localStorage.setItem(GUEST_KEY, JSON.stringify(m)); localStorage.setItem('hedgehoghill.profile.v1.merged', old); localStorage.removeItem('hedgehoghill.profile.v1');
+  } catch (e) { /* keep both copies */ }
+}
 async function accountBoot() {
+  mergeOldHedgehogProfile();
   const a = acct();
   if (!a) { await HXP.load(HXP.LocalStore(GUEST_KEY)); return; }
   const r = await Promise.race([apiCall('GET', '/api/profile', null, a.token), sleep(4000).then(() => ({ code: 0 }))]);
@@ -6512,7 +6774,7 @@ const TILE_ICON = {
   cvc: `<svg viewBox="0 0 120 100"><g fill="#0b1022" stroke-width="4"><rect x="10" y="26" width="38" height="38" rx="6" stroke="#7aa7ff"/><rect x="72" y="26" width="38" height="38" rx="6" stroke="#e626c4"/></g><g stroke-width="4"><path d="M20,26 V17 M29,26 V17 M38,26 V17 M20,64 V73 M29,64 V73 M38,64 V73" stroke="#7aa7ff"/><path d="M82,26 V17 M91,26 V17 M100,26 V17 M82,64 V73 M91,64 V73 M100,64 V73" stroke="#e626c4"/></g><circle cx="23" cy="42" r="4" fill="#7aa7ff"/><circle cx="35" cy="42" r="4" fill="#7aa7ff"/><circle cx="85" cy="42" r="4" fill="#e626c4"/><circle cx="97" cy="42" r="4" fill="#e626c4"/><path d="M62,28 L52,48 H60 L56,66 L70,42 H62 Z" fill="#f5c04a"/></svg>`,
   tutorial: `<svg viewBox="0 0 120 100"><path d="M60,18 L108,38 L60,58 L12,38 Z" fill="#9fb4ff"/><path d="M32,48 V70 Q60,84 88,70 V48 L60,60 Z" fill="#6f8cff"/><path d="M104,40 V66" stroke="#f5c04a" stroke-width="4"/><circle cx="104" cy="70" r="6" fill="#f5c04a"/></svg>`,
 };
-const MODE_TILES = [
+const MODE_TILES_ALL = [
   { id: 'pvc', mode: 'pvc', title: 'vs Computer', sub: 'Four factions. Sixteen commanders. Easy to Nightmare', key: '1' },
   { id: 'ranked', mode: 'online', online: 'ranked', title: 'Online Ranked', sub: 'Fight against strangers for glory and Elo (Battle Clock on)', key: '2' },
   { id: 'friends', mode: 'online', online: 'friends', title: 'Online with friends', sub: 'Invite a friend with a link or lobby code', key: '3' },
@@ -6520,17 +6782,36 @@ const MODE_TILES = [
   { id: 'cvc', mode: 'cvc', title: 'Computer vs Computer', sub: 'Grab a drink and watch two opponents fight it out', key: '5', small: 1 },
   { id: 'tutorial', mode: 'tutorial', title: 'Tutorial', sub: 'Learn to command your fleet. Dr. Oops teaches you the basics.', key: 'T', small: 1 },
 ];
+// the online tiles only exist when an online server is configured (settings.csv online_server)
+let MODE_TILES = MODE_TILES_ALL;
+function modeTiles() { MODE_TILES = MODE_TILES_ALL.filter(x => x.mode !== 'online' || apiBase()); return MODE_TILES; }
 const svgURL = svg => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
 const MENU_NET = { health: null, healthAt: 0, ranks: null, ranksAt: 0 };
+// players of this game / of the other game (both games share one server; older servers have no byGame)
+function onlineCounts() {
+  const h = MENU_NET.health; if (!h) return null;
+  const me = String(S('game_id', 'hexpansion')), bg = h.byGame || null;
+  if (!bg || !bg[me]) return { players: h.players, games: h.games, other: null };
+  const others = Object.keys(bg).filter(g => g !== me);
+  return { players: bg[me].players, games: bg[me].games, other: others.length ? others.reduce((s, g) => s + bg[g].players, 0) : null };
+}
+function otherGameLink() {
+  const name = String(S('switch_game_name', '')).trim(), url = location.protocol === 'file:' ? String(S('switch_game_file', '')).trim() : String(S('switch_game_url', '')).trim();
+  return name && url ? { name, url } : null;
+}
+function otherOnlineHTML(c) {
+  const o = otherGameLink(); if (!c || c.other == null || !o) return '';
+  return ` <a class="other-online" href="${esc(o.url)}" title="Switch to ${esc(o.name)}">(${c.other} in ${esc(o.name)} 🔄)</a>`;
+}
 function tileSelected(t) { return t.mode === MENU.mode && (t.mode !== 'online' || t.online === MENU.online); }
 function renderModeTiles() {
   const unl = unlockedOppIdxs().length;
-  const tag = t => t.id === 'pvc' ? `${unl} of ${CFG.opponents.length} unlocked` : t.id === 'ranked' && MENU_NET.health ? `<span class="live">${MENU_NET.health.players} online</span>` : '';
-  $('modeSeg').innerHTML = MODE_TILES.map(t => {
+  const tag = t => t.id === 'pvc' ? `${unl} of ${CFG.opponents.length} unlocked` : t.id === 'ranked' && MENU_NET.health ? `<span class="live">${onlineCounts().players} online</span>${onlineCounts().other != null && otherGameLink() ? ` <span class="other-n">(${onlineCounts().other} in ${esc(otherGameLink().name)})</span>` : ''}` : '';
+  $('modeSeg').innerHTML = modeTiles().map(t => {
     const img = IMG['tile_' + t.id]; const off = t.mode === 'online' && !apiBase();
     return `<button class="tile ${t.small ? 'small' : ''} ${tileSelected(t) ? 'on sel' : ''} ${off ? 'off' : ''}" data-mode="${t.mode}" ${t.online ? `data-online="${t.online}"` : ''} data-tile="${t.id}">
       ${img ? `<span class="art" style="background-image:url('${img.src}')"></span>` : ''}
-      ${tag(t) ? `<span class="ttag">${tag(t)}</span>` : ''}<span class="tkey">${t.key}</span>
+      ${tag(t) ? `<span class="ttag">${tag(t)}</span>` : ''}${t.key ? `<span class="tkey">${t.key}</span>` : ''}
       <span class="tbody"><span class="tico"><img src="${svgURL(TILE_ICON[t.id])}" alt=""></span><span class="ttxt"><b>${esc(t.title)}</b><small>${esc(off ? 'Not available in this version' : t.sub)}</small></span></span></button>`;
   }).join('');
   $('modeSeg').querySelectorAll('.tile').forEach(b => b.onclick = () => chooseTile(b.dataset.tile));
@@ -6560,7 +6841,7 @@ function sideOppHTML(sl) {
   const dc = DIFF_COLORS[String(o.difficulty).toLowerCase()] || '#4a5280'; const r = raceInfo(oppRace(o));
   const wins = (HXP.get().stats.beaten || {})[o.id] || 0;
   return `${head}<div class="so" data-slot="${sl}" style="--rt:${r.tint}"><img class="so-pic" src="${portraitURL(i)}"><div class="so-main"><div class="so-name">${esc(o.name)}</div>
-    <div class="pills"><span class="pill" style="--pc:${dc}">${esc(o.difficulty || 'Custom')}</span><span class="pill" style="--pc:${r.tint}">${esc(r.name)}</span>${MENU.mode === 'pvc' && wins ? `<span class="pill" style="--pc:#2f9e5b">${wins} win${wins === 1 ? '' : 's'}</span>` : ''}</div>
+    <div class="pills"><span class="pill" style="--pc:${dc}">${esc(o.difficulty || 'Custom')}</span>${raceList().length > 1 ? `<span class="pill" style="--pc:${r.tint}">${esc(r.name)}</span>` : ''}${MENU.mode === 'pvc' && wins ? `<span class="pill" style="--pc:#2f9e5b">${wins} win${wins === 1 ? '' : 's'}</span>` : ''}</div>
     <div class="so-desc">${esc(o.description || '')}</div>${+o.extra_dice ? `<div class="nm-note">✦ Rolls ${+o.extra_dice > 1 ? +o.extra_dice + ' extra dice' : 'an extra Nightmare die'} every round</div>` : ''}${btns}</div></div>`;
 }
 function stepOpponent(sl, d) {
@@ -6577,7 +6858,7 @@ function onlineTodayStats() {
 function renderOnlineSide() {
   const box = $('onlineSection'); const P = HXP.get();
   if (!apiBase()) { box.innerHTML = '<h3>Online</h3><div class="mbox">Online play is not available in this version.</div>'; return; }
-  const h = MENU_NET.health; const st = h ? `<span class="live">Online</span> · ${h.players} player${h.players === 1 ? '' : 's'} · ${h.games} game${h.games === 1 ? '' : 's'} running` : 'Online';
+  const h = onlineCounts(); const st = h ? `<span class="live">Online</span> · ${h.players} player${h.players === 1 ? '' : 's'}${otherOnlineHTML(h)} · ${h.games} game${h.games === 1 ? '' : 's'} running` : 'Online';
   if (MENU.online === 'friends') {
     box.innerHTML = `<h3>${st}</h3><div class="mbox">Open a lobby and send the code or the invite link to a friend – or join your friend's lobby with the code. Friendly games don't change the Elo.</div>
       <label class="toggle"><input type="checkbox" id="mClock" ${store.get('onlineClock', false) ? 'checked' : ''}> Battle Clock (15 min per player)</label>
@@ -6622,7 +6903,7 @@ function renderProfileCard() {
         <div class="pf-bar"><i style="width:${Math.round(t.frac * 100)}%"></i></div><div class="pf-sub"><b>${fmt(P.points)}</b> points · ${toNext}</div></div></div>
     <div class="pf2-stats">
       <div class="pst"><span class="l">Points</span><b>${fmt(P.points)}</b><span class="s">${rk && rk.points && rk.points.me ? `#${rk.points.me.rank} of ${rk.points.total}` : esc(t.name)}</span></div>
-      <div class="pst pst-elo" title="Elo rating - from ranked online games"><span class="l">Elo</span><b>${elo ? fmt(P.elo.rating) : '—'}</b><span class="s">${elo ? esc(elo.name) + (rk && rk.elo && rk.elo.me ? ` · #${rk.elo.me.rank}` : '') : 'ranked online'}</span></div>
+      ${apiBase() ? `<div class="pst pst-elo" title="Elo rating - from ranked online games"><span class="l">Elo</span><b>${elo ? fmt(P.elo.rating) : '—'}</b><span class="s">${elo ? esc(elo.name) + (rk && rk.elo && rk.elo.me ? ` · #${rk.elo.me.rank}` : '') : 'ranked online'}</span></div>` : `<div class="pst" title="Games won against the computer"><span class="l">Wins</span><b>${fmt(P.stats.wins || 0)}</b><span class="s">of ${fmt(P.stats.games || 0)} games</span></div>`}
       <div class="pst"><span class="l">Medals</span><b>${earned}<small> / ${defs.length}</small></b><span class="s">earned</span></div></div>
     ${P.unlockAll ? '<div class="pf-warn">🔓 Unlock everything is on – points and medals are paused</div>' : ''}
     ${a || !apiBase() ? '' : '<div class="pf-guest">As a guest your progress is saved only in this browser.</div>'}
@@ -6677,7 +6958,7 @@ window.addEventListener('keydown', e => {
   if (k === 'o') { e.preventDefault(); showSettings(); return; }
   if (k === 'f') { e.preventDefault(); showFeedback(); return; }
   if (k === 'Escape' && document.body.classList.contains('msheet')) { document.body.classList.remove('msheet'); return; }
-  const t = MODE_TILES.find(x => x.key.toLowerCase() === k); if (t) { e.preventDefault(); chooseTile(t.id); return; }
+  const t = modeTiles().find(x => x.key && x.key.toLowerCase() === k); if (t) { e.preventDefault(); chooseTile(t.id); return; }
   if (k === 'Enter') { e.preventDefault(); $('btnStart').click(); }
 });
 setInterval(() => { if (!G && !$('menu').classList.contains('hidden')) refreshMenuNet(); }, 20000);
@@ -6719,9 +7000,10 @@ function initSheetGestures() {
 
 // ------------------------------------------------------------------ feedback to the developer (stored on the server,
 // the developer gets an e-mail). Optional e-mail address for questions back.
-const HX_BUILD = '2026-12-11 15:03';
+const HX_BUILD = '2026-12-13 11:07';
 const privacyURL = () => 'privacy.html';
 function showFeedback() {
+  if (!apiBase()) return; // Hedgehog Hill offline: no feedback server
   if (!apiBase()) { overlay('<h2>Feedback</h2><div>Feedback needs the online server, which is not available in this version.</div><div class="btns"><button class="btn" data-close data-primary>OK</button></div>', null, 'feedback'); return; }
   const a = acct(); const draft = store.get('fbDraft', { cat: 'bug', text: '', email: '' });
   const cats = [['bug', '🐞 Bug'], ['idea', '💡 Idea'], ['balance', '⚖️ Balance'], ['other', '💬 Other']];

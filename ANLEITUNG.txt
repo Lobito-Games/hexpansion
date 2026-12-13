@@ -1,15 +1,19 @@
-heXpansion - Upload-Ordner für GitHub Pages
-===========================================
-Hochladen: ALLES aus diesem Ordner (index.html, manifest.webmanifest, sw.js und die Ordner icons und sounds)
-in das GitHub-Repository - diese ANLEITUNG.txt darf mit, muss aber nicht.
+heXpansion + Hedgehog Hill - Upload-Ordner für GitHub Pages
+===========================================================
+Hochladen: ALLES aus diesem Ordner in das GitHub-Repository (index.html, manifest.webmanifest, sw.js,
+.nojekyll, privacy.html und die Ordner icons, sounds und hedgehoghill) - diese ANLEITUNG.txt darf mit, muss aber nicht.
 
-index.html          das Spiel (alle Grafiken und CSVs sind eingebettet)
+index.html          heXpansion (alle Grafiken und CSVs sind eingebettet)
+hedgehoghill/       Hedgehog Hill - dasselbe noch einmal (index.html, sw.js, manifest, icons/, sounds/)
+                    -> erreichbar unter .../hexpansion/hedgehoghill/
 sounds/             die Musikstücke - werden erst geladen, wenn Musik eingeschaltet ist
 manifest.webmanifest  App-Name, Icons, Vollbild - damit das Handy die Seite als App installieren kann
 sw.js               Offline-Speicher: das Spiel läuft nach dem ersten Öffnen auch ohne Internet
-                    (die Musik braucht Internet bzw. den Browser-Cache)
+                    (jedes Spiel hat seinen eigenen, sie kommen sich nicht in die Quere)
 icons/              App-Icons
 
-Update auf eine neue Version: index.html und sw.js im Repository ersetzen (Add file -> Upload files,
-gleiche Dateinamen überschreiben). Der Ordner sounds/ muss nur neu hochgeladen werden, wenn sich die Musik
-ändert. Die Handys holen sich die neue Version beim nächsten Öffnen mit Internet.
+Beide Spiele liegen auf derselben Seite und teilen sich deshalb Konto, Punkte, Ränge und Orden.
+
+Update auf eine neue Version: index.html und sw.js (und hedgehoghill/index.html + hedgehoghill/sw.js)
+im Repository ersetzen. Die sounds-Ordner nur bei Musikänderung. Die Handys holen sich die neue Version beim
+nächsten Öffnen mit Internet.
